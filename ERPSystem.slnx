@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ERPSystem/ERPSystem.csproj" />
+  <Project Path="ERPSystem_Dtos/ERPSystem_Dtos.csproj" />
+  <Project Path="ERPSystem_Models/ERPSystem_Models.csproj" Id="118080ab-004a-45a5-9de8-d1f7c1d92355" />
+  <Project Path="ERPSystem_Services/ERPSystem_Services.csproj" Id="6cfa9aab-b574-4ac0-a52b-34bc366ef9a3" />
+</Solution>

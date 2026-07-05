@@ -1,0 +1,149 @@
+﻿@using ERPSystem_Dtos
+@model TopicContentDto
+
+@{
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<script>
+    const FetchContent = async () => {
+        const res = await fetch("/Developer/TopicContents/GetContents");
+        const data = await res.json();
+
+        let row = "";
+
+        data.forEach((d, k) => {
+            row += `
+            <tr>
+                <td>${k + 1}</td>
+                <td>${d.topicName}</td>
+                <td>${d.contentName}</td>
+                <td><video width="120" controls src="${d.videoFile}"></video></td>
+                <td><a href="${d.ppts}" target="_blank">View PPT</a></td>
+                <td>
+                    <button class="btn btn-info btn-sm" onclick="ViewContent(${d.contentId})">Edit</button>
+                    <button class="btn btn-danger btn-sm" onclick="DeleteContent(${d.contentId})">Delete</button>
+                </td>
+            </tr>`;
+        });
+
+        document.getElementById("tbldata").innerHTML = row;
+    };
+
+    const DeleteContent = async (id) => {
+        await fetch("/Developer/TopicContents/Delete?id=" + id, { method: "POST" });
+        alert("Deleted");
+        FetchContent();
+    };
+
+    const ViewContent = async (id) => {
+        const res = await fetch("/Developer/TopicContents/GetContent/" + id);
+        const d = await res.json();
+
+        document.getElementById("txt_contentid").value = d.contentId;
+        document.getElementById("txt_topicid").value = d.topicId;
+        document.getElementById("txt_contentname").value = d.contentName;
+
+        document.getElementById("btnsubmit").hidden = true;
+        document.getElementById("btnupdate").hidden = false;
+    };
+
+    const UpdateContent = async () => {
+
+        let formData = new FormData();
+
+        formData.append("ContentId", document.getElementById("txt_contentid").value);
+        formData.append("TopicId", document.getElementById("txt_topicid").value);
+        formData.append("ContentName", document.getElementById("txt_contentname").value);
+
+        let video = document.getElementById("txt_videofile").files[0];
+        let ppt = document.getElementById("txt_pptfile").files[0];
+
+        if (video) formData.append("videofile", video);
+        if (ppt) formData.append("PPTfile", ppt);
+
+        await fetch("/Developer/TopicContents/UpdateTopicContent", {
+            method: "POST",
+            body: formData
+        });
+
+        alert("Updated");
+        location.reload();
+    };
+
+    window.onload = FetchContent;
+</script>
+
+<div class="row">
+
+    <!-- FORM -->
+    <div class="col-md-4">
+        @using (Html.BeginForm("AddTopicContent", "TopicContents", FormMethod.Post,
+                new { enctype = "multipart/form-data" }))
+        {
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5>Add Topic Content</h5>
+                </div>
+
+                <div class="card-body">
+
+                    @if (TempData["msg"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["msg"]</div>
+                    }
+
+                    @Html.HiddenFor(e => e.ContentId, new { id = "txt_contentid" })
+
+                    <div class="mb-2">
+                        <label>Topic</label>
+                        @Html.DropDownListFor(e => e.TopicId,
+                        ViewBag.TopicContent as SelectList,
+                        "Select Topic",
+                        new { @class = "form-control", id = "txt_topicid" })
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Content Name</label>
+                        @Html.TextBoxFor(e => e.ContentName,
+                        new { @class = "form-control", id = "txt_contentname" })
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Video</label>
+                        <input type="file" name="videofile" id="txt_videofile" class="form-control" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>PPT</label>
+                        <input type="file" name="PPTfile" id="txt_pptfile" class="form-control" />
+                    </div>
+
+                </div>
+
+                <div class="card-footer">
+                    <input type="submit" value="Submit" id="btnsubmit" class="btn btn-success btn-sm" />
+                    <input type="button" value="Update" onclick="UpdateContent()" id="btnupdate" class="btn btn-info btn-sm" hidden />
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- TABLE -->
+    <div class="col-md-8">
+        <table class="table table-bordered table-hover shadow">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Topic</th>
+                    <th>Content</th>
+                    <th>Video</th>
+                    <th>PPT</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbldata"></tbody>
+        </table>
+    </div>
+
+</div>

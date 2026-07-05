@@ -1,0 +1,373 @@
+﻿ @using ERPSystem_Dtos   ;
+@model StudentPaymentDto;
+@{
+    ViewData["Title"] = "PaymentAdd";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+<html>
+    <head> 
+    <style>
+
+            .registration-card {
+                border-radius: 25px;
+                overflow: hidden;
+                box-shadow: 0px 8px 25px rgba(0,0,0,0.12);
+                background: white;
+            }
+
+            .left-panel {
+                background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+                color: white;
+                min-height: 100%;
+            }
+
+                .left-panel h2 {
+                    font-weight: 700;
+                }
+
+            .right-panel {
+                background: #fff;
+            }
+
+            .form-control,
+            .form-select {
+                border-radius: 12px;
+                padding: 10px;
+            }
+
+            .table-card {
+                margin-top: 20px;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+                background: white;
+            }
+    </style>
+            <script>
+
+        const FetchPayment = async () => {
+
+        const response = await fetch("/Accountant/StudentPayment/GetAllPayments");
+
+        const data = await response.json();
+
+        console.log(data);
+
+        let rows = "";
+
+        data.forEach((d, i) => {
+
+            rows += "<tr>"
+
+                + "<td>" + (i + 1) + "</td>"
+                + "<td>" + d.studentName + "</td>"
+                + "<td>" + d.paymentDate.split('T')[0] + "</td>"
+                + "<td>" + d.paymentAmount + "</td>"
+                + "<td>" + d.paymentFor + "</td>"
+                + "<td>" + d.paymentMode + "</td>"
+                + "<td>" + d.paymentDescription + "</td>"
+                + "<td>" + d.employeeName + "</td>"
+
+                + "<td>"
+
+                + "<input type='button' value='View' class='btn btn-info btn-sm' onclick='ViewPayment(" + d.paymentId + ")' /> "
+
+                + "<input type='button' value='Delete' class='btn btn-danger btn-sm' onclick='DeletePayment(" + d.paymentId + ")' />"
+
+                + "</td>"
+
+                + "</tr>";
+        });
+
+        document.getElementById("tbldata").innerHTML = rows;
+    }
+
+    FetchPayment();
+
+        const ViewPayment = async (id) => {
+
+        try {
+
+            const response = await fetch("/Accountant/StudentPayment/GetByIdPayment?id=" + id);
+
+            if (!response.ok) {
+
+                throw new Error("Data Not Found");
+            }
+
+            const data = await response.json();
+
+            console.log(data);
+
+            document.getElementById("txt_paymentid").value = data.paymentId;
+            document.getElementById("txt_studentname").value = data.registrationId;
+            document.getElementById("txt_paymentdate").value = data.paymentDate.split('T')[0];
+            document.getElementById("txt_paymentamount").value = data.paymentAmount;
+            document.getElementById("txt_paymentfor").value = data.paymentFor;
+            document.getElementById("txt_paymentmode").value = data.paymentMode;
+            document.getElementById("txt_paymentdescription").value = data.paymentDescription;
+            document.getElementById("txt_employee").value = data.employeeId;
+
+            document.getElementById("btnsubmit").hidden = true;
+            document.getElementById("btnupdate").hidden = false;
+
+        }
+        catch (error) {
+
+            console.log(error);
+
+            alert("Error while fetching payment");
+        }
+    }
+
+        const UpdatePayment = async () => {
+
+        let sp = {
+
+            PaymentId: document.getElementById("txt_paymentid").value,
+            RegistrationId: document.getElementById("txt_studentname").value,
+            PaymentDate: document.getElementById("txt_paymentdate").value,
+            PaymentAmount: document.getElementById("txt_paymentamount").value,
+            PaymentFor: document.getElementById("txt_paymentfor").value,
+            PaymentMode: document.getElementById("txt_paymentmode").value,
+            PaymentDescription: document.getElementById("txt_paymentdescription").value,
+            EmployeeId: document.getElementById("txt_employee").value
+        };
+
+        const response = await fetch("/Accountant/StudentPayment/UpdatePayment", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(sp)
+
+        });
+
+        if (response.ok) {
+
+            alert("Payment Updated Successfully");
+
+            FetchPayment();
+
+            location.reload();
+        }
+        else {
+
+            alert("Update Failed");
+        }
+    }
+
+        const DeletePayment = async (id) => {
+
+        if (!confirm("Are You Sure To Delete ?")) {
+
+            return;
+        }
+
+        const response = await fetch("/Accountant/StudentPayment/DeletePayment?id=" + id, {
+
+            method: "POST"
+        });
+
+        if (response.ok) {
+
+            alert("Payment Deleted");
+
+            FetchPayment();
+        }
+        else {
+
+            alert("Delete Failed");
+        }
+    }
+
+        const ClearData = () => {
+
+        document.getElementById("txt_paymentid").value = "";
+        document.getElementById("txt_studentname").value = "";
+        document.getElementById("txt_paymentdate").value = "";
+        document.getElementById("txt_paymentamount").value = "";
+        document.getElementById("txt_paymentfor").value = "";
+        document.getElementById("txt_paymentmode").value = "";
+        document.getElementById("txt_paymentdescription").value = "";
+        document.getElementById("txt_employee").value = "";
+
+        document.getElementById("btnsubmit").hidden = false;
+        document.getElementById("btnupdate").hidden = true;
+    }
+    
+
+</script>
+    
+    </head>
+     <body>
+
+        <div class="container py-5">
+
+            <div class="registration-card">
+
+                <div class="row g-0">
+
+                    
+                    <div class="col-md-4 d-none d-md-flex flex-column justify-content-center align-items-center text-center p-5 left-panel">
+
+                        <h2 class="mb-3">Student Payment</h2>
+
+                        <p>
+                            Manage student payments quickly and efficiently.
+                        </p>
+
+                        <img src="https://img.freepik.com/free-vector/mobile-payment-concept-illustration_114360-3302.jpg"
+                             class="img-fluid rounded-4 shadow"
+                             style="max-width:250px;" />
+
+                    </div>
+
+                    
+                    <div class="col-md-8 right-panel p-5">
+
+                        @using (Html.BeginForm())
+                        {
+
+                            <h3 class="text-center mb-4">
+                                Payment Form
+                            </h3>
+
+                            <span style="color:green">@ViewBag.msg</span>
+                            <span style="color:red">@ViewBag.errormsg</span>
+
+                            @Html.HiddenFor(x => x.PaymentId, new { id = "txt_paymentid" })
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label>Registration Name</label>
+
+                                    @Html.DropDownListFor(x => x.RegistrationId,ViewBag.Student as SelectList,"Select Student",new { @class = "form-select", id = "txt_studentname" })
+
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label>Payment Date</label>
+
+                                    @Html.TextBoxFor(x => x.PaymentDate,"{0:yyyy-MM-dd}",new{type = "date",@class = "form-control",id = "txt_paymentdate"})
+
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label>Payment Amount</label>
+
+                                    @Html.TextBoxFor(x => x.PaymentAmount,new{@class = "form-control",id = "txt_paymentamount",placeholder = "Enter Amount"})
+
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label>Payment For</label>
+
+                                    @Html.TextBoxFor(x => x.PaymentFor,new{@class = "form-control",id = "txt_paymentfor",placeholder = "Enter Payment For"})
+
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label>Payment Mode</label>
+
+                                    @Html.TextBoxFor(x => x.PaymentMode,new{@class = "form-control",id = "txt_paymentmode",placeholder = "Cash / UPI / Card"})
+
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label>Employee Name</label>
+
+                                    @Html.DropDownListFor(x => x.EmployeeId,ViewBag.Employee as SelectList,"Select Employee",new{@class = "form-select",id = "txt_employee"})
+
+                                </div>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label>Payment Description</label>
+
+                                @Html.TextAreaFor(x => x.PaymentDescription,new{@class = "form-control",id = "txt_paymentdescription",rows = "3",placeholder = "Enter Description"})
+
+                            </div>
+
+                            <div class="mt-4">
+
+                                <input type="submit"value="Submit"class="btn btn-primary"id="btnsubmit" />
+
+                                <input type="button"value="Update"class="btn btn-info"onclick="UpdatePayment()"id="btnupdate"hidden />
+
+                                <input type="button"value="Cancel"class="btn btn-danger"onclick="ClearData()" />
+
+                            </div>
+
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="table-card p-4">
+
+                <h3 class="mb-4 text-center">
+                    Student Payment Details
+                </h3>
+
+                <table class="table table-striped table-hover">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>Sr No</th>
+                            <th>Student</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Payment For</th>
+                            <th>Mode</th>
+                            <th>Description</th>
+                            <th>Employee</th>
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tbldata"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </body>
+    
+</html>
+
+
+
+
+
+
+   

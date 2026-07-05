@@ -1,0 +1,134 @@
+﻿@using ERPSystem_Dtos
+@model BranchTypeDto
+@{
+    ViewData["Title"] = "AddBranchType";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+    List<BranchTypeDto> lst = (List<BranchTypeDto>)ViewData["BranchTypes"];
+}
+
+<html>
+    <head>
+    <script>
+            const FetchBranchType = async () => {
+                const res = await fetch("/Admin/BranchType/GetBranchTypes");
+                const data = await res.json();
+
+                let rows = "";
+                data.forEach((d, i) => {
+                    rows += "<tr>"
+                        +"<td>"+(i + 1)+"</td>"
+                        +"<td>"+d.branchType+"</td>"
+                        +"<td>"
+                            +"<input type='button' value='View' onclick='ViewBranchType("+d.branchTypeId+")' class='btn btn-info btn-sm'/>"
+                            +"<input type='button' value='Delete' onclick='DeleteBranchType("+d.branchTypeId+")' class='btn btn-danger btn-sm'/>"
+                       +"</td>"
+                    +"</tr>"
+                });
+
+                document.getElementById("tbldata").innerHTML = rows;
+            }
+
+            FetchBranchType();
+
+                const ViewBranchType = async (id) => {
+                const res = await fetch("/Admin/BranchType/GetBranchType/" + id);
+                const b = await res.json();
+
+                
+
+                document.getElementById("txt_id").value = b.branchTypeId ;
+                document.getElementById("txt_name").value = b.branchType ;
+
+                document.getElementById("btnupdate").removeAttribute("hidden"); 
+                document.getElementById("btnsubmit").setAttribute("hidden", true); 
+            };
+
+            const UpdateBranchType = async () => {
+                const obj = {
+                    BranchTypeId: document.getElementById("txt_id").value,
+                    BranchType: document.getElementById("txt_name").value
+                };
+
+                await fetch("/Admin/BranchType/UpdateBranchType", {
+                    method: "POST",
+                    body: JSON.stringify(obj),
+                    headers: { "Content-Type": "application/json" }
+                });
+
+                alert("Updated");
+                ClearData();
+                FetchBranchType();
+            };
+
+            const DeleteBranchType = async (id) => {
+                if (confirm("Are you sure?")) {
+                    await fetch("/Admin/BranchType/DeleteBranchType?id=" + id, {
+                        method: "POST"
+                    });
+
+                    alert("Deleted");
+                    FetchBranchType();
+                }
+            };
+
+            const ClearData = () => {
+                document.getElementById("txt_id").value = "";
+                document.getElementById("txt_name").value = "";
+
+                document.getElementById("btnupdate").setAttribute("hidden", true); 
+                document.getElementById("btnsubmit").removeAttribute("hidden"); 
+            };
+    </script>
+    </head>
+    <body onload="ClearData()">
+    <div class="row">
+        <div class="col-md-4">
+            @using (Html.BeginForm())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Add Branch Type</h4>
+                    </div>
+
+                    <div class="card-body">
+
+                        @Html.HiddenFor(e => e.BranchTypeId, new { id = "txt_id" })
+
+                        <div class="mb-3">
+                            <label>Branch Type</label>
+                            @Html.TextBoxFor(e => e.BranchType,
+                            new { @class = "form-control", id = "txt_name" })
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+                        <input type="button" value="Update" class="btn btn-info btn-sm" onclick="UpdateBranchType()" id="btnupdate" hidden />
+                        <input type="button" value="Cancel" class="btn btn-danger btn-sm" onclick="ClearData()" />
+
+                        <h4 style="color:green">@ViewBag.msg</h4>
+                        <h4 style="color:red">@ViewBag.errormsg</h4>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-8">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Branch Type</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tbldata"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    </body>
+</html>
+

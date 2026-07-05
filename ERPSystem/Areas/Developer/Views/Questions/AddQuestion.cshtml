@@ -1,0 +1,509 @@
+﻿@using ERPSystem_Dtos
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model ContentQuestionDto
+
+@{
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+
+    <title>Questions</title>
+
+    <style>
+
+            textarea {
+                resize: none;
+            }
+
+            .table td {
+                vertical-align: middle;
+            }
+
+            .card:hover {
+                transform: scale(1.01);
+                transition: 0.3s;
+            }
+
+    </style>
+    <script>
+
+            
+            const LoadTopics = async () => {
+
+                const res = await fetch("/Developer/Questions/GetTopics");
+
+                const data = await res.json();
+
+                let html = "<option value=''>Select Topic</option>";
+
+                data.forEach(t => {
+
+                    html += `<option value="${t.topicId}">${t.topicName}</option>`;
+
+                });
+
+                document.getElementById("ddl_topic").innerHTML = html;
+            };
+
+            
+            const LoadContent = async () => {
+
+                let topicId = document.getElementById("ddl_topic").value;
+
+                const res = await fetch("/Developer/Questions/GetContentByTopic?topicId=" + topicId);
+
+                const data = await res.json();
+
+                let html = "<option value=''>Select Content</option>";
+
+                data.forEach(c => {
+
+                    html += `<option value="${c.contentId}">${c.contentName}</option>`;
+
+                });
+
+                document.getElementById("txt_contentid").innerHTML = html;
+            };
+
+            
+            const FetchQuestions = async () => {
+
+                const res = await fetch("/Developer/Questions/GetQuestions");
+
+                const data = await res.json();
+
+                let rows = "";
+
+                data.forEach((d, i) => {
+
+                    rows += `
+                    <tr>
+
+                        <td>${i + 1}</td>
+
+                        <td>${d.contentName}</td>
+
+                        <td>${d.question}</td>
+
+                        <td>
+
+                            <div class="${d.correctOptionNumber == 1 ? 'text-success fw-bold' : ''}">
+                                1. ${d.option1}
+                            </div>
+
+                            <div class="${d.correctOptionNumber == 2 ? 'text-success fw-bold' : ''}">
+                                2. ${d.option2}
+                            </div>
+
+                            <div class="${d.correctOptionNumber == 3 ? 'text-success fw-bold' : ''}">
+                                3. ${d.option3}
+                            </div>
+
+                            <div class="${d.correctOptionNumber == 4 ? 'text-success fw-bold' : ''}">
+                                4. ${d.option4}
+                            </div>
+
+                        </td>
+
+                        <td class="text-center">
+
+                            <span class="badge bg-success">
+                                ${d.correctOptionNumber}
+                            </span>
+
+                        </td>
+
+                        <td class="text-center">
+
+                            <button class="btn btn-warning btn-sm"
+                                    onclick="EditQuestion(${d.questionId})">
+                                Edit
+                            </button>
+
+                            <button class="btn btn-danger btn-sm"
+                                    onclick="DeleteQuestion(${d.questionId})">
+                                Delete
+                            </button>
+
+                        </td>
+
+                    </tr>
+                    `;
+                });
+
+                document.getElementById("tbldata").innerHTML = rows;
+            };
+
+            
+            const AddQuestion = async () => {
+
+                let obj = {
+
+                    ContentId: document.getElementById("txt_contentid").value,
+                    Question: document.getElementById("txt_question").value,
+                    Option1: document.getElementById("txt_option1").value,
+                    Option2: document.getElementById("txt_option2").value,
+                    Option3: document.getElementById("txt_option3").value,
+                    Option4: document.getElementById("txt_option4").value,
+                    CorrectOptionNumber: document.getElementById("txt_correct").value
+                };
+
+                await fetch("/Developer/Questions/AddQuestion", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(obj)
+
+                });
+
+                alert("Added Successfully");
+
+                ClearData();
+
+                FetchQuestions();
+            };
+
+            
+            const EditQuestion = async (id) => {
+
+                const res = await fetch("/Developer/Questions/GetQuestion?id=" + id);
+
+                const d = await res.json();
+
+                console.log(d);
+
+                document.getElementById("txt_questionid").value = d.questionId;
+
+               
+                document.getElementById("ddl_topic").value = d.topicId;
+
+               
+                await LoadContent();
+
+                
+                document.getElementById("txt_contentid").value = d.contentId;
+
+                document.getElementById("txt_question").value = d.question;
+                document.getElementById("txt_option1").value = d.option1;
+                document.getElementById("txt_option2").value = d.option2;
+                document.getElementById("txt_option3").value = d.option3;
+                document.getElementById("txt_option4").value = d.option4;
+                document.getElementById("txt_correct").value = d.correctOptionNumber;
+
+                document.getElementById("btnsubmit").hidden = true;
+
+                document.getElementById("btnupdate").hidden = false;
+            };
+
+            
+            const UpdateQuestion = async () => {
+
+                let obj = {
+
+                    QuestionId: document.getElementById("txt_questionid").value,
+                    ContentId: document.getElementById("txt_contentid").value,
+                    Question: document.getElementById("txt_question").value,
+                    Option1: document.getElementById("txt_option1").value,
+                    Option2: document.getElementById("txt_option2").value,
+                    Option3: document.getElementById("txt_option3").value,
+                    Option4: document.getElementById("txt_option4").value,
+                    CorrectOptionNumber: document.getElementById("txt_correct").value
+                };
+
+                await fetch("/Developer/Questions/UpdateQuestion", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(obj)
+
+                });
+
+                alert("Updated Successfully");
+
+                ClearData();
+
+                FetchQuestions();
+            };
+
+            
+            const DeleteQuestion = async (id) => {
+
+                if (!confirm("Delete?")) return;
+
+                await fetch("/Developer/Questions/Delete?id=" + id, {
+
+                    method: "POST"
+
+                });
+
+                FetchQuestions();
+            };
+
+            
+            const ClearData = () => {
+
+                document.getElementById("txt_questionid").value = "";
+
+                document.getElementById("ddl_topic").value = "";
+
+                document.getElementById("txt_contentid").innerHTML =
+                    "<option value=''>Select Content</option>";
+
+                document.getElementById("txt_question").value = "";
+                document.getElementById("txt_option1").value = "";
+                document.getElementById("txt_option2").value = "";
+                document.getElementById("txt_option3").value = "";
+                document.getElementById("txt_option4").value = "";
+
+                document.getElementById("txt_correct").value = "";
+
+                document.getElementById("btnsubmit").hidden = false;
+
+                document.getElementById("btnupdate").hidden = true;
+            };
+
+           
+            window.onload = () => {
+
+                LoadTopics();
+
+                FetchQuestions();
+            };
+
+    </script>
+
+</head>
+
+<body>
+
+    <div class="container mt-4">
+
+        <!-- FORM CARD -->
+        <div class="card shadow-lg mb-4">
+
+            @using (Html.BeginForm())
+            {
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Add Question</h5>
+                </div>
+
+                <div class="card-body">
+
+                    @Html.HiddenFor(e => e.QuestionId, new { id = "txt_questionid" })
+
+                    <div class="row">
+
+                        
+                        <div class="col-md-3 mb-3">
+
+                            <label class="fw-bold">Topic</label>
+
+                            @Html.DropDownListFor( e => e.TopicId,new List<SelectListItem>(),"Select Topic",new{ @class = "form-control", id = "ddl_topic",onchange = "LoadContent()"
+ })
+
+                        </div>
+
+                        
+                        <div class="col-md-3 mb-3">
+
+                            <label class="fw-bold">Content</label>
+
+                            @Html.DropDownListFor(
+                                     e => e.ContentId,
+                                     new List<SelectListItem>(),
+                                     "Select Content",
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         id = "txt_contentid"
+                                     })
+
+                        </div>
+
+                    </div>
+
+                   
+                    <div class="row">
+
+                        <div class="col-md-12 mb-3">
+
+                            <label class="fw-bold">Question</label>
+
+                            @Html.TextAreaFor(
+                                     e => e.Question,
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         rows = "2",
+                                         id = "txt_question"
+                                     })
+
+                        </div>
+
+                    </div>
+
+                    
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            @Html.TextAreaFor(
+                                     e => e.Option1,
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         placeholder = "Option 1",
+                                         id = "txt_option1"
+                                     })
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            @Html.TextAreaFor(
+                                     e => e.Option2,
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         placeholder = "Option 2",
+                                         id = "txt_option2"
+                                     })
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            @Html.TextAreaFor(
+                                     e => e.Option3,
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         placeholder = "Option 3",
+                                         id = "txt_option3"
+                                     })
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            @Html.TextAreaFor(
+                                     e => e.Option4,
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         placeholder = "Option 4",
+                                         id = "txt_option4"
+                                     })
+
+                        </div>
+
+                    </div>
+
+                    
+                    <div class="row">
+
+                        <div class="col-md-3 mb-3">
+
+                            <label class="fw-bold">Correct Option</label>
+
+                            @Html.DropDownListFor(
+                                     e => e.CorrectOptionNumber,
+                                     new List<SelectListItem>
+                                     {
+                                        new SelectListItem{ Text="Select", Value="" },
+                                        new SelectListItem{ Text="Option 1", Value="1" },
+                                        new SelectListItem{ Text="Option 2", Value="2" },
+                                        new SelectListItem{ Text="Option 3", Value="3" },
+                                        new SelectListItem{ Text="Option 4", Value="4" }
+                                     },
+                                     new
+                                     {
+                                         @class = "form-control",
+                                         id = "txt_correct"
+                                     })
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                
+                <div class="card-footer text-end">
+
+                    <button type="button"
+                            class="btn btn-success btn-sm"
+                            onclick="AddQuestion()"
+                            id="btnsubmit">
+                        Submit
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-warning btn-sm"
+                            onclick="UpdateQuestion()"
+                            id="btnupdate"
+                            hidden>
+                        Update
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            onclick="ClearData()">
+                        Cancel
+                    </button>
+
+                </div>
+            }
+
+        </div>
+
+        
+        <div class="card shadow-lg">
+
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Question List</h5>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead class="table-primary text-center">
+
+                        <tr>
+                            <th>#</th>
+                            <th>Content</th>
+                            <th>Question</th>
+                            <th style="width:30%">Options</th>
+                            <th>Correct</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="tbldata"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+﻿@using ERPSystem.ViewModel
+@model ListRoleModel
+@{
+    ViewData["Title"] = "AddUsersInRole";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="col-md-8"></div>
+    <div class="col-md-4">
+        @if (ViewBag.errormsg != null)
+        {
+            <div id="dverror" class="alert alert-danger alert-dismissible fade show">
+                <strong>Error!</strong> @ViewBag.errormsg
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <script>
+                setTimeout(function(){
+                    document.getElementById("dverror").setAttribute("hidden","hidden");
+                },3000);
+            </script>
+        }
+ 
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(e=>e.Role)
+            @Html.HiddenFor(e=>e.Id )
+            <div class="card">
+                <div class="card-header">
+                    <h4>Add Users to @Model.Role</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        @for(int i=0;i<Model.users.ToList().Count();i++)
+                        {
+                            @Html.CheckBoxFor(e=>Model.users[i].IsActive) <span>@Model.users[i].UserName</span>
+                            @Html.HiddenFor(e=>Model.users[i].UserName)
+                            @Html.HiddenFor(e=>Model.users[i].Id)
+                            <br/>
+                        }
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <input type="submit" value="Submit" class="btn btn-primary" />
+
+                </div>
+            </div>
+        }
+    </div>
+</div>

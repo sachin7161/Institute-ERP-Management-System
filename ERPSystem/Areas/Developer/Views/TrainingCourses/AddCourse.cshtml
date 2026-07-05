@@ -1,0 +1,630 @@
+﻿@using ERPSystem_Dtos
+@model TrainingCourseDto
+@{
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<html>
+<head>
+
+    <script>
+
+            const FetchCourses = async () => {
+
+                const res = await fetch("/Developer/TrainingCourses/GetCourse");
+
+                const data = await res.json();
+
+                let html = "";
+
+                data.forEach((d, i) => {
+
+                    html += `
+                    <div class="col-md-4 mb-3">
+
+                        <div class="card shadow-sm h-100 border-0">
+
+                            <div class="card-body">
+
+                                <h5 class="text-primary fw-bold mb-3">
+                                    ${d.courseName}
+                                </h5>
+
+                                <p class="mb-2">
+                                    <b>Fees :</b> ₹${d.fessAmount}
+                                </p>
+
+                                <p class="mb-3">
+                                    <b>GST :</b> ${d.gst}%
+                                </p>
+
+                                <div class="d-flex justify-content-between flex-wrap gap-1">
+
+                                    <button class="btn btn-warning btn-sm"
+                                        onclick="EditCourse(${d.courseId})">
+                                        Edit
+                                    </button>
+
+                                    <button class="btn btn-info btn-sm text-white"
+                                            onclick="ViewCourse(${d.courseId})">
+                                        View
+                                    </button>
+
+                                    <button class="btn btn-danger btn-sm"
+                                        onclick="DeleteCourse(${d.courseId})">
+                                        Delete
+                                    </button>
+
+                                    <button class="btn btn-primary btn-sm"
+                                        onclick="OpenModal(${d.courseId})">
+                                        Topics
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                    `;
+                });
+
+                document.getElementById("cardContainer").innerHTML = html;
+            };
+
+
+
+                   
+            const ViewCourse = async (courseId) => {
+
+                
+                const res = await fetch(
+                    "/Developer/TrainingCourses/GetCourseSyllabus?courseId="
+                    + courseId
+                );
+
+                const data = await res.json();
+                console.log(data.topics);
+                console.log(data);
+               
+                document.getElementById("viewCourseName")
+                    .innerText = data.courseName;
+
+                document.getElementById("viewFees")
+                    .innerText = data.fessAmount;
+
+                document.getElementById("viewGst")
+                    .innerText = data.gst;
+
+                let html = "";
+
+              
+                data.topics.forEach(t => {
+
+                    html += `
+                    <div class="col-md-6 mb-3">
+
+                        <div class="card border-0 shadow h-100">
+
+                            <div class="card-body">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <h5 class="text-primary fw-bold">
+                                        ${t.topicName}
+                                    </h5>
+
+                                    <span class="badge bg-success">
+                                        ${t.totalDays} Days
+                                    </span>
+
+                                </div>
+
+                                <hr>
+                    `;
+
+                   
+                    if (t.contents.length > 0) {
+
+                        t.contents.forEach(c => {
+
+                            html += `
+                            <div class="border rounded p-2 mb-2 bg-light">
+
+                                <div class="fw-bold text-dark mb-2">
+                                    ${c.contentName}
+                                </div>
+
+                                </div>
+
+                            </div>
+                            `;
+                        });
+
+                    } else {
+
+                        html += `
+                        <div class="text-danger">
+                            No Content Available
+                        </div>
+                        `;
+                    }
+
+                    html += `
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                });
+
+                document.getElementById("viewTopicData")
+                    .innerHTML = html;
+
+                
+                let modal = new bootstrap.Modal(
+                    document.getElementById("viewModal")
+                );
+
+                modal.show();
+            };
+
+   
+
+
+
+            const EditCourse = async (id) => {
+
+                const res = await fetch("/Developer/TrainingCourses/GetCourseById?id=" + id);
+
+                const d = await res.json();
+
+                document.getElementById("txt_id").value = d.courseId;
+
+                document.getElementById("txt_name").value = d.courseName;
+
+                document.getElementById("txt_fees").value = d.fessAmount;
+
+                document.getElementById("txt_gst").value = d.gst;
+
+                document.getElementById("btnsubmit").hidden = true;
+
+                document.getElementById("btnupdate").hidden = false;
+            };
+
+
+
+            const UpdateCourse = async () => {
+
+                let obj = {
+
+                    CourseId: document.getElementById("txt_id").value,
+
+                    CourseName: document.getElementById("txt_name").value,
+
+                    FessAmount: document.getElementById("txt_fees").value,
+
+                    Gst: document.getElementById("txt_gst").value
+                };
+
+                const response = await fetch("/Developer/TrainingCourses/UpdateCourse", {
+
+                    method: "POST",
+
+                    body: JSON.stringify(obj),
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                });
+
+                if (response.ok) {
+
+                    alert("Course Updated Successfully");
+
+                    ClearForm();
+
+                    FetchCourses();
+                }
+                else {
+
+                    alert("Update Failed");
+                }
+            };
+
+
+
+            const DeleteCourse = async (id) => {
+
+                if (!confirm("Are you sure?")) return;
+
+                const response = await fetch("/Developer/TrainingCourses/DeleteCourse?id=" + id, {
+
+                    method: "POST"
+                });
+
+                if (response.ok) {
+
+                    alert("Deleted Successfully");
+
+                    FetchCourses();
+                }
+                else {
+
+                    alert("Delete Failed");
+                }
+            };
+
+
+
+            const ClearForm = () => {
+
+                document.getElementById("txt_id").value = "";
+
+                document.getElementById("txt_name").value = "";
+
+                document.getElementById("txt_fees").value = "";
+
+                document.getElementById("txt_gst").value = "";
+
+                document.getElementById("btnsubmit").hidden = false;
+
+                document.getElementById("btnupdate").hidden = true;
+            };
+
+
+
+            const OpenModal = async (courseId) => {
+
+                document.getElementById("modal_courseId").value = courseId;
+
+                const res = await fetch("/Developer/TrainingCourses/GetTopicsByCourse?courseId=" + courseId);
+
+                const data = await res.json();
+
+                let html = "";
+
+                let selectedHtml = "<b>Selected Topics:</b><br>";
+
+                data.forEach(t => {
+
+                    html += `
+                    <div class="form-check topic-item mb-2">
+
+                        <input type="checkbox"
+                               class="topic-checkbox"
+                               value="${t.topicId}"
+                               ${t.isSelected ? "checked" : ""}
+                               onchange="UpdateCount()" />
+
+                        <label>${t.topicName}</label>
+
+                    </div>`;
+
+                    if (t.isSelected) {
+
+                        selectedHtml += `
+                        <span class="badge bg-success m-1">
+                            ${t.topicName}
+                        </span>`;
+                    }
+                });
+
+                document.getElementById("topic_list").innerHTML = html;
+
+                document.getElementById("selectedTopics").innerHTML = selectedHtml;
+
+                UpdateCount();
+
+                let modal = new bootstrap.Modal(document.getElementById("topicModal"));
+
+                modal.show();
+            };
+
+
+
+            const UpdateCount = () => {
+
+                let checked = document.querySelectorAll(".topic-checkbox:checked");
+
+                document.getElementById("count").innerText = checked.length;
+
+                let selectedHtml = "<b>Selected Topics:</b><br>";
+
+                checked.forEach(cb => {
+
+                    selectedHtml += `
+                    <span class="badge bg-success m-1">
+                        ${cb.nextElementSibling.innerText}
+                    </span>`;
+                });
+
+                document.getElementById("selectedTopics").innerHTML = selectedHtml;
+            };
+
+
+
+            const SelectAll = () => {
+
+                let checked = document.getElementById("select_all").checked;
+
+                document.querySelectorAll(".topic-checkbox")
+                    .forEach(cb => cb.checked = checked);
+
+                UpdateCount();
+            };
+
+
+
+            const SearchTopic = (keyword) => {
+
+                keyword = keyword.toLowerCase();
+
+                document.querySelectorAll(".topic-item")
+                    .forEach(div => {
+
+                        div.style.display =
+                            div.innerText.toLowerCase().includes(keyword)
+                                ? "block"
+                                : "none";
+                    });
+            };
+
+
+
+            const SaveTopics = async () => {
+
+                let courseId = document.getElementById("modal_courseId").value;
+
+                let selected = [];
+
+                document.querySelectorAll(".topic-checkbox:checked")
+                    .forEach(cb => {
+
+                        selected.push(parseInt(cb.value));
+                    });
+
+                const response = await fetch("/Developer/TrainingCourses/SaveCourseTopics", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        courseId: courseId,
+                        topicIds: selected
+                    })
+                });
+
+                if (response.ok) {
+
+                    alert("Topics Saved Successfully");
+
+                    bootstrap.Modal
+                        .getInstance(document.getElementById("topicModal"))
+                        .hide();
+                }
+                else {
+
+                    alert("Save Failed");
+                }
+            };
+
+
+
+            window.onload = () => {
+
+                FetchCourses();
+
+                document.getElementById("btnupdate").hidden = true;
+            };
+
+    </script>
+
+</head>
+
+<body>
+
+    <div class="container mt-3">
+
+        <div class="row">
+
+            <div class="col-md-4">
+
+                <div class="card shadow">
+
+                    @using (Html.BeginForm())
+                    {
+                        <div class="card-header bg-primary text-white">
+                            <h5>Course Form</h5>
+                        </div>
+
+                        <div class="card-body">
+
+                            @Html.HiddenFor(e => e.CourseId, new { Id = "txt_id" })
+
+                            <div class="mb-2">
+
+                                <label>Course Name</label>
+
+                                @Html.TextBoxFor(e => e.CourseName,
+                                         new { @class = "form-control", id = "txt_name" })
+
+                            </div>
+
+                            <div class="mb-2">
+
+                                <label>Fees</label>
+
+                                @Html.TextBoxFor(e => e.FessAmount,
+                                         new { @class = "form-control", id = "txt_fees" })
+
+                            </div>
+
+                            <div class="mb-2">
+
+                                <label>GST</label>
+
+                                @Html.TextBoxFor(e => e.Gst,
+                                         new { @class = "form-control", id = "txt_gst" })
+
+                            </div>
+
+                        </div>
+
+                        <div class="card-footer text-center">
+
+                            <input type="submit"
+                                   value="Submit"
+                                   class="btn btn-success btn-sm"
+                                   id="btnsubmit" />
+
+                            <input type="button"
+                                   value="Update"
+                                   class="btn btn-primary btn-sm"
+                                   onclick="UpdateCourse()"
+                                   id="btnupdate" />
+
+                            <input type="button"
+                                   value="Cancel"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="ClearForm()" />
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+            <div class="col-md-8">
+                <div class="row" id="cardContainer"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="modal fade" id="topicModal">
+
+        <div class="modal-dialog modal-lg">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5>Select Topics</h5>
+
+                    <button class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="modal_courseId" />
+
+                    <input type="text"
+                           class="form-control mb-2"
+                           placeholder="Search..."
+                           onkeyup="SearchTopic(this.value)" />
+
+                    <div class="d-flex justify-content-between mb-2">
+
+                        <div>
+
+                            <input type="checkbox"
+                                   id="select_all"
+                                   onclick="SelectAll()" />
+
+                            Select All
+
+                        </div>
+
+                        <div>
+
+                            Selected :
+                            <span id="count">0</span>
+
+                        </div>
+
+                    </div>
+
+                    <div id="topic_list"></div>
+
+                    <div id="selectedTopics" class="mt-2"></div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button class="btn btn-success"
+                            onclick="SaveTopics()">
+                        Save
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="modal fade" id="viewModal">
+
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+
+            <div class="modal-content border-0 shadow-lg">
+
+                <div class="modal-header bg-dark text-white">
+
+                    <div>
+
+                        <h4 id="viewCourseName"></h4>
+
+                        <div class="mt-2">
+
+                            <span class="badge bg-success me-2">
+                                Fees : ₹<span id="viewFees"></span>
+                            </span>
+
+                            <span class="badge bg-warning text-dark">
+                                GST : <span id="viewGst"></span>%
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <button class="btn-close btn-close-white"
+                            data-bs-dismiss="modal">
+                    </button>
+
+                </div>
+
+                <div class="modal-body bg-light">
+
+                    <h5 class="mb-3 text-primary">
+                        Course Syllabus
+                    </h5>
+
+                    <div class="row" id="viewTopicData"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

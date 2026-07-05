@@ -1,0 +1,125 @@
+﻿@using ERPSystem_Dtos
+@model StateDto
+@{
+    ViewData["Title"] = "AddState";
+   // Layout = "~/Views/Shared/_Layout.cshtml";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+    List<StateDto> lst = (List<StateDto>)ViewData["State"];
+}
+<html>
+    <head>
+    <script>
+            const FetchState=async()=>{
+                const response=await fetch("/Admin/State/GetStates");
+                const states=await response.json();
+                let data="";
+                states.forEach(function(d,k){
+                    data+="<tr>"
+                    +"<td>"+(k+1)+"</td>"
+                    +"<td>"+d.stateName+"</td>"
+                    +"<td>"
+                    + "<input type='button' value='View' onclick='ViewState(" + d.stateId + ")' class='btn btn-info btn-sm'/> "
+                    + "<input type='button' value='Delete' onclick='DeleteState(" + d.stateId + ")' class='btn btn-danger btn-sm'/>"
+                    + "</td>"
+                    +"</tr>"
+                });
+               document.getElementById("tbldata").innerHTML = data;
+            }
+            FetchState();
+
+            const ViewState=async(id)=>{
+                const response=await fetch("/Admin/State/GetState?id=" + id);
+                const s = await response.json();
+                document.getElementById("txt_stateid").value=s.stateId;
+                document.getElementById("txt_statename").value=s.stateName;
+
+                 document.getElementById("btnupdate").removeAttribute("hidden");
+                 
+                document.getElementById("btnsubmit").setAttribute("hidden",true);
+            }
+
+            const UpdateState=async()=>{
+                var state={
+                    stateId: document.getElementById("txt_stateid").value,
+                    stateName: document.getElementById("txt_statename").value
+                }
+                const response=await fetch("/Admin/State/UpdateState",{
+                    method:'POST',
+                    body:JSON.stringify(state),
+                    headers:{
+                        "Content-Type":"Application/json"
+                    }
+                });
+                alert("State Update");
+                ClearData();
+                FetchState();
+
+            }
+
+            const DeleteState=async(id)=>{
+                if(!confirm("Are you sure ?"))
+                return;
+
+                await fetch("/Admin/State/DeleteState?id="+id,{
+                    method:"POST"
+                });
+                alert("State Deleted");
+                FetchState();
+            }
+
+            const ClearData=()=>{
+                document.getElementById("txt_stateid").value="";
+                document.getElementById("txt_statename").value="";
+                document.getElementById("btnupdate").setAttribute("hidden",true);
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+            }
+
+    </script>
+    </head>
+<body onload="ClearData()">
+    <div class="row">
+        <div class="col-md-4">
+            @using (Html.BeginForm())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Add State</h4>
+                    </div>
+                    <div class="card-body">
+                        @Html.HiddenFor(e => e.StateId, new { Id = "txt_stateid" })
+                        <div class="mb-3">
+                            <label>Enter State </label>
+                            @Html.TextBoxFor(e => e.StateName, new { @class = "form-control", Id = "txt_statename" })
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+                        <input type="button" value="Update" class="btn btn-info btn-sm" onclick="UpdateState()" id="btnupdate" />
+                        <input type="button" value="Cancel" class="btn btn-danger btn-sm" onclick="ClearData()" />
+                        <h2 style="color:green">@ViewBag.msg</h2>
+                        <h2 style="color:green">@ViewBag.errormsg</h2>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Sr NO</th>
+                        <th>StateName</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbldata">
+                </tbody>
+            </table>
+       
+        </div>
+    </div>
+    </body>
+</html>
+
+
+
+

@@ -1,0 +1,133 @@
+﻿@using ERPSystem_Dtos
+@model QualificationDto
+@{
+    ViewData["Title"] = "AddQualification";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+    List<QualificationDto> lst = (List<QualificationDto>)ViewData["Qualification"];
+}
+<html>
+    <head>
+    <script>
+
+                const FetchQualification = async () => {
+                const response = await fetch("/Admin/Qualification/GetQualification");
+                const qualification = await response.json();
+
+                console.log(qualification);
+
+                let data = "";
+
+                qualification.forEach(function (d, k) {
+                    data += "<tr>"
+                        + "<td>" + (k + 1) + "</td>"
+                        + "<td>" + d.qualificationName + "</td>"
+                        + "<td>"
+                        + "<input type='button' value='View' onclick='ViewQualification(" + d.qualificationId + ")' class='btn btn-primary btn-sm' /> "
+                        + "<input type='button' value='Delete' onclick='DeleteQualification(" + d.qualificationId + ")' class='btn btn-danger btn-sm'/>"
+                        + "</td>"
+                        + "</tr>";
+                });
+
+                document.getElementById("tbldata").innerHTML = data;
+            };
+            FetchQualification();
+
+                const ViewQualification = async (id) => {
+                    const response = await fetch("/Admin/Qualification/GetQualificationById?id=" + id);
+                const q = await response.json();
+
+              
+
+                document.getElementById("qualificationid").value = q.qualificationId || q.QualificationId;
+                document.getElementById("qualificationname").value = q.qualificationName || q.QualificationName;
+
+                document.getElementById("btnupdate").removeAttribute("hidden");
+                document.getElementById("btnsubmit").setAttribute("hidden", true);
+            }
+
+            const UpdateQualification=async()=>{
+        
+                var quali={
+                      QualificationId:document.getElementById("qualificationid").value,
+                      QualificationName:document.getElementById("qualificationname").value
+                }
+                const response=await fetch("/Admin/Qualification/UpdateQualification",{
+                    method:"POST",
+                    body:JSON.stringify(quali),
+                    headers:{
+                        "Content-Type":"application/json"
+                    }
+                });
+                alert("Update Qualification")
+                FetchQualification();
+               ClearData();
+            }
+
+            const DeleteQualification=async(id)=>{
+                if(!confirm("Are you Sure"))
+                return;
+
+                await fetch("/Admin/Qualification/DeleteQualification?id="+id,{
+                    method:"POST",
+
+                });
+                alert("Qualification Delete");
+                FetchQualification();
+            }
+
+                const ClearData = () => {
+                document.getElementById("qualificationid").value = "";
+                document.getElementById("qualificationname").value = "";
+                document.getElementById("btnupdate").setAttribute("hidden",true);
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+            }
+
+    </script>
+    </head>
+    <body onload="ClearData()">
+    <div class="row">
+        <div class="col-md-4">
+            @using (Html.BeginForm())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Add Qualification</h4>
+                    </div>
+                    <div class="card-body">
+                        @Html.HiddenFor(e => e.QualificationId, new { Id = "qualificationid" })
+                        <div class="mb-3">
+                            <label>Enter Qualification </label>
+                            @Html.TextBoxFor(e => e.QualificationName, new { @class = "form-control", Id = "qualificationname" })
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+                        <input type="button" value="Update" class="btn btn-info btn-sm" onclick="UpdateQualification()" id="btnupdate" />
+                        <input type="button" value="Cancle" class="btn btn-danger btn-sm" onclick="ClearData()" />
+                        <h2 style="color:green">@ViewBag.msg</h2>
+                        <h2 style="color:green">@ViewBag.errormsg</h2>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Sr Number</th>
+                        <th>Qualification Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbldata">
+                </tbody>
+            </table>
+       
+        </div>
+    </div>
+
+    </body>
+</html>
+
+
+                   

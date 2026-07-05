@@ -1,0 +1,129 @@
+﻿@using ERPSystem_Dtos
+@model TrainingTopicDto
+@{
+    ViewData["Title"] = "AddtrainingTopic";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<html>
+    <head>
+        <script>
+
+            const FetchTopic=async()=>{
+                const response=await fetch("/Developer/TrainingTopics/GetTopic");
+                const topic=await response.json();
+                console.log(topic);
+                    
+                let data="";
+                topic.forEach(function(d,k){
+                    data+="<tr>"
+                    +"<td>"+(k+1)+"</td>"
+                    +"<td>"+d.topicName+"</td>"
+                    +"<td>"+d.pdfFile+"</td>"
+                    +"<td>"
+                    +"<input type='button' value='View' onclick='ViewTopic("+d.topicId+")'class='btn btn-info btn-sm'/>"
+                    +"<input type='button' value='Delete' onclick='DeleteTopic("+d.topicId+")'class='btn btn-danger btn-sm'/>"
+                    +"</td>"
+                    +"</tr>"
+                });
+                document.getElementById("tbldata").innerHTML=data;
+            }
+            FetchTopic();
+
+            const ViewTopic=async(id)=>{
+                const response=await fetch("/Developer/TrainingTopics/GetById?id="+id)
+                const t=await response.json();
+                console.log(t);
+                document.getElementById("txt_topicid").value=t.topicId;
+                document.getElementById("txt_TopicName").value=t.topicName;
+                document.getElementById("txt_pdf").value=t.pdfFile;
+                document.getElementById("btnupdate").removeAttribute("hidden");
+                document.getElementById("btnsubmit").setAttribute("hidden",true);
+            }
+
+                 const UpdateTopic = async () => {
+
+                let formData = new FormData();
+
+                formData.append("TopicId", document.getElementById("txt_topicid").value);
+                formData.append("TopicName", document.getElementById("txt_TopicName").value);
+
+                let fileInput = document.getElementById("txt_pdf");
+
+                for (let i = 0; i < fileInput.files.length; i++) {
+                    formData.append("pdf", fileInput.files[i]); 
+                }
+
+                const response = await fetch("/Developer/TrainingTopics/UpdateTopic", {
+                    method: "POST",
+                    body: formData  
+                });
+
+                alert("Update Successfully");
+            }
+
+            const DeleteTopic=async(id)=>{
+                const response=await fetch("/Developer/TrainingTopics/DeleteTopic?id="+id,{
+                    method:"POST"
+                });
+                alert("Deleted Succesfully");
+                FetchTopic();
+            }
+            const Cleardata=()=>{
+                document.getElementById("txt_topicid").value="";
+                document.getElementById("txt_TopicName").value="";
+                document.getElementById("txt_pdf").value="";
+                 document.getElementById("btnupdate").setAttribute("hidden",true);
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+            }
+
+        </script>
+    </head>
+    <body onload="Cleardata()">
+        <div class="row">
+            <div class="col-md-4">
+            @using (Html.BeginForm("AddtrainingTopic", "TrainingTopics",FormMethod.Post,new{@enctype="multipart/form-data"}))
+                {
+                    <div class="card">
+                    <div class="card-header bg-primary text-white">
+                            <span style="color:green">@ViewBag.msg</span>
+                            <h5>Add Topic</h5>
+                        </div>
+                        <div class="card-body">
+                            @Html.HiddenFor(e=>e.TopicId,new{Id="txt_topicid"})
+                            <div class="mb-3">
+                                <label>Topic Name</label>
+                                @Html.TextBoxFor(e=>e.TopicName,new{@class="form-control",Id="txt_TopicName"})
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Attach PdfFile</label>
+                                <input type="file" name="pdf" class="form-control" id="txt_pdf" multiple/>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit"/>
+                            <input type="button" value="Update" onclick="UpdateTopic()" id="btnupdate" class="btn btn-info btn-sm"/>
+                            <input type="button" value="Cancle" onclick="Cleardata()"  class="btn btn-danger btn-sm"/>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="col-md-8">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Sr Number</th>
+                            <th>Topic Name</th>
+                            <th>Pdf File</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbldata">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </body>
+</html>
+

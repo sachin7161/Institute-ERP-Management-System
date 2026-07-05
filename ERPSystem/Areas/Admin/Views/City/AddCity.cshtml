@@ -1,0 +1,146 @@
+﻿@using ERPSystem_Dtos
+@model CityDto
+@{
+    ViewData["Title"] = "AddCity";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+    List<CityDto> lst = (List <CityDto> )ViewData["Cities"];
+}
+<html>
+    <head>
+    <script>
+            const FetchCity=async()=>{
+                const response=await fetch("/Admin/City/GetCities");
+                const cities=await response.json();
+                let data="";
+                cities.forEach(function(d,k){
+                    data+="<tr>"
+                    +"<td>"+(k+1)+"</td>"
+                    +"<td>"+d.cityName+"</td>"
+                    +"<td>"+d.stateId+"</td>"
+                    +"<td>"+d.stateName+"</td>"
+                    +"<td>"
+                    +"<input type='button' value='View' onclick='ViewCity("+d.cityId+")' class='btn btn-info btn-sm'/>"
+                    +"<input type='button' value='Delete' onclick='DeleteCity("+d.cityId+")' class='btn btn-danger btn-sm'/>"
+                    +"</td>"
+                    +"</tr>"
+                });
+                document.getElementById("tbldata").innerHTML=data;
+            }
+            FetchCity();
+
+            const ViewCity=async(id)=>{
+                const response=await fetch("/Admin/City/GetCity/"+id);
+                const c=await response.json();
+
+                document.getElementById("txt_cityid").value=c.cityId;
+                document.getElementById("txt_stateid").value=c.stateId;
+                document.getElementById("txt_cityname").value=c.cityName;
+
+                document.getElementById("btnupdate").removeAttribute("hidden");
+                document.getElementById("btnsubmit").setAttribute("hidden",true);
+
+            }
+
+            const UpdateCity=async()=>{
+                if(document.getElementById("txt_cityid").value==""){
+                    alert("Plese select City first");
+                    return;
+                }
+                var city={
+                    CityId:document.getElementById("txt_cityid").value,
+                    StateId:document.getElementById("txt_stateid").value,
+                    CityName:document.getElementById("txt_cityname").value
+
+                }
+
+                const response=await fetch("/Admin/City/UpdateCity",{
+                    method:'POST',
+                    body: JSON.stringify(city),
+                    headers:{
+                        "Content-Type":"application/json"
+                    }
+                });
+
+                alert("City Update");
+                ClearData();
+                FetchCity();
+
+            }
+            const DeleteCity=async(id)=>{
+                if(!confirm("Are you Sure ?"))
+               {
+                await fetch("/Admin/City/DeleteCity?id="+id,{
+                    method:'POST'
+                });
+                alert("City Deleted");
+                FetchCity();
+               }
+            }
+
+            const ClearData = ()=>{
+                document.getElementById("txt_cityid").value = "";
+                document.getElementById("txt_stateid").value = "";
+                document.getElementById("txt_cityname").value = "";
+
+                document.getElementById("btnupdate").setAttribute("hidden",true);
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+            }
+
+    </script>
+    </head>
+    <body onload="ClearData()">
+    <div class="row">
+        <div class="col-md-4">
+            @using (Html.BeginForm())
+            {
+                <div class="card">
+                    <div class="card-header">
+
+                        <h4>Add City</h4>
+                    </div>
+                    <div class="card-body">
+                        @Html.HiddenFor(e => e.CityId, new { id = "txt_cityid" })
+
+                        <div class="mb-3">
+                            <label>Select State </label>
+                            @Html.DropDownListFor(e => e.StateId, ViewBag.State as SelectList, "Select State", new { @class = "form-control", id = "txt_stateid" })
+                        </div>
+                        <div class="mb-3">
+                            <label>Enter City </label>
+                            @Html.TextBoxFor(e => e.CityName, new { @class = "form-control", id = "txt_cityname" })
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+                        <input type="button" value="Update" class="btn btn-info btn-sm" onclick="UpdateCity()" id="btnupdate" />
+                        <input type="button" value="Cancel" class="btn btn-danger btn-sm" onclick="ClearData()" />
+                        <h2 style="color:green">@ViewBag.msg</h2>
+                        <h2 style="color:green">@ViewBag.errormsg</h2>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>sr no</th>
+                        <th>City Name</th>
+                        <th>State Id</th>
+                        <th>State Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbldata">
+                </tbody>
+            </table>
+       
+        </div>
+    </div>
+    </body>
+</html>
+
+
+
+
+

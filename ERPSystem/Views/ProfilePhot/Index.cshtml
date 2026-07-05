@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow p-4">
+                <h3 class="text-center mb-4">Change Photo</h3>
+
+                @if (TempData["msg"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["msg"]
+                    </div>
+                }
+
+                @if (TempData["errormsg"] != null)
+                {
+                    <div class="alert alert-danger">
+                        @TempData["errormsg"]
+                    </div>
+                }
+
+                @using (Html.BeginForm("UploadPhoto", "ProfilePhot", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
+                    @* <input type="hidden" name="employeeId" value="@ViewBag.EmployeeId" />
+                    <input type="hidden" name="employeeName" value="@ViewBag.EmployeeName" /> *@
+
+                    <div class="mb-3">
+                        <label>Select Photo</label>
+                        <input type="file" name="file" class="form-control" />
+                    </div>
+
+                    <input type="submit" value="Upload" class="btn btn-primary" />
+                }
+
+            </div>
+
+        </div>
+    </div>
+</div>

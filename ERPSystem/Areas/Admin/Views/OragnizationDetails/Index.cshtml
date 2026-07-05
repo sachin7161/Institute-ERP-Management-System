@@ -1,0 +1,249 @@
+﻿@using ERPSystem_Dtos
+@model OragnizationDetailDto
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<html>
+<head>
+
+    <script>
+
+            const FetchOrganization = async () => 
+            {
+                const response = await fetch("/Admin/OragnizationDetails/GetOrgnizationDetails");
+                const organizations = await response.json();
+
+                let data = "";
+
+                organizations.forEach(function (d, k) {
+
+                    let imgHtml = "";
+
+                    if (d.logo) {
+                        let logo = d.logo.split(',');
+
+                        logo.forEach(l => {
+                            imgHtml += "<img src='/Logo/" + d.oragnizationName + "/" + l + "' width='50' height='50' />";
+                        });
+                    }
+
+                    data += "<tr>"
+                        + "<td>" + (k + 1) + "</td>"
+                        + "<td>" + d.oragnizationName + "</td>"
+                        + "<td>" + d.address + "</td>"
+                        + "<td>" + d.gstNumber + "</td>"
+                        + "<td>" + d.panNumber + "</td>"
+                        + "<td>" + d.tanNumber + "</td>"
+                        + "<td>" + d.landlineNumber + "</td>"
+                        + "<td>" + d.mobileNumber + "</td>"
+                        + "<td>" + d.emailAddress + "</td>"
+                        + "<td>" + imgHtml + "</td>"
+                        + "<td>"
+                            + "<input type='button' value='View' onclick='ViewOrganization(" + d.oragnizationId + ")' class='btn btn-info btn-sm' /> "
+                            + "<input type='button' value='Delete' onclick='DeleteOrganization(" + d.oragnizationId + ")' class='btn btn-danger btn-sm' />"
+                        + "</td>"
+                    + "</tr>";
+                });
+
+                document.getElementById("tbldata").innerHTML = data;
+            }
+            FetchOrganization();
+
+
+            const ViewOrganization = async (id) => {
+
+                const response = await fetch("/Admin/OragnizationDetails/GetOrgnizationDetail/" + id);
+                const o = await response.json();
+
+                document.getElementById("txt_organizationid").value = o.oragnizationId;
+                document.getElementById("txt_organizationname").value = o.oragnizationName;
+                document.getElementById("txt_address").value = o.address;
+                document.getElementById("txt_gstnumber").value = o.gstNumber;
+                document.getElementById("txt_pannumber").value = o.panNumber;
+                document.getElementById("txt_tannumber").value = o.tanNumber;
+                document.getElementById("txt_landlinenumber").value = o.landlineNumber;
+                document.getElementById("txt_mobilenumber").value = o.mobileNumber;
+                document.getElementById("txt_emailaddress").value = o.emailAddress;
+
+                if (o.logo) {
+                    let firstLogo = o.logo.split(',')[0];
+
+                    document.getElementById("logoPreview").src =
+                    "/Logo/" + o.oragnizationName + "/" + firstLogo;
+                }
+                 document.getElementById("btnupdate").style.display = "inline-block";
+             document.getElementById("btnsubmit").style.display = "none";
+            }
+
+
+           
+            const UpdateOrganization = async () => {
+
+                var formData = new FormData();
+
+                formData.append("OragnizationId", document.getElementById("txt_organizationid").value);
+                formData.append("OragnizationName", document.getElementById("txt_organizationname").value);
+                formData.append("Address", document.getElementById("txt_address").value);
+                formData.append("GSTNumber", document.getElementById("txt_gstnumber").value);
+                formData.append("PANNumber", document.getElementById("txt_pannumber").value);
+                formData.append("TANNumber", document.getElementById("txt_tannumber").value);
+                formData.append("LandlineNumber", document.getElementById("txt_landlinenumber").value);
+                formData.append("MobileNumber", document.getElementById("txt_mobilenumber").value);
+                formData.append("EmailAddress", document.getElementById("txt_emailaddress").value);
+
+                let files = document.getElementById("txt_logo").files;
+
+                if (files.length > 0) {
+                    for (let i = 0; i < files.length; i++) {
+                        formData.append("logo", files[i]);
+                    }
+                }
+
+                await fetch("/Admin/OragnizationDetails/UpdateOrgnizationDetails", {
+                    method: 'POST',
+                    body: formData
+                });
+
+                alert("Organization Updated");
+                ClearData();
+                FetchOrganization();
+            }
+
+
+            const DeleteOrganization = async (id) => {
+                if (confirm("Are you sure?")) {
+
+                    await fetch("/Admin/OragnizationDetails/DeleteOrgnizationDetails?id=" + id, {
+                        method: 'POST'
+                    });
+
+                    alert("Organization Deleted");
+                    FetchOrganization();
+                }
+            }
+
+
+            // CLEAR
+            const ClearData = () => {
+                document.getElementById("txt_organizationid").value = "";
+                document.getElementById("txt_organizationname").value = "";
+                document.getElementById("txt_address").value = "";
+                document.getElementById("txt_gstnumber").value = "";
+                document.getElementById("txt_pannumber").value = "";
+                document.getElementById("txt_tannumber").value = "";
+                document.getElementById("txt_logo").value = "";
+                document.getElementById("txt_landlinenumber").value = "";
+                document.getElementById("txt_mobilenumber").value = "";
+                document.getElementById("txt_emailaddress").value = "";
+
+               document.getElementById("btnupdate").style.display = "none";
+            document.getElementById("btnsubmit").style.display = "inline-block";
+            }
+
+    </script>
+</head>
+
+<body onload="ClearData()">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                @using (Html.BeginForm("Index", "OragnizationDetails", FormMethod.Post, new { @enctype = "multipart/form-data" }))
+                {
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Add OrganizationDetail</h4>
+                        </div>
+
+                        @Html.HiddenFor(e => e.OragnizationId, new { id = "txt_organizationid" })
+
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label>Enter OrganizationName</label>
+                                @Html.TextBoxFor(e => e.OragnizationName, new { @class = "form-control", id = "txt_organizationname" })
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Enter Address</label>
+                                @Html.TextBoxFor(e => e.Address, new { @class = "form-control", id = "txt_address" })
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Enter GSTNumber</label>
+                                @Html.TextBoxFor(e => e.GSTNumber, new { @class = "form-control", id = "txt_gstnumber" })
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Enter PANNumber</label>
+                                @Html.TextBoxFor(e => e.PANNumber, new { @class = "form-control", id = "txt_pannumber" })
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Enter TANNumber</label>
+                                @Html.TextBoxFor(e => e.TANNumber, new { @class = "form-control", id = "txt_tannumber" })
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Enter LandLineNumber</label>
+                                @Html.TextBoxFor(e => e.LandlineNumber, new { @class = "form-control", id = "txt_landlinenumber" })
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Enter MobileNumber</label>
+                                @Html.TextBoxFor(e => e.MobileNumber, new { @class = "form-control", id = "txt_mobilenumber" })
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Enter EmailAddress</label>
+                                @Html.TextBoxFor(e => e.EmailAddress, new { @class = "form-control", id = "txt_emailaddress" })
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Attach Logo </label>
+                                <input type="file" name="logo" class="form-control" id="txt_logo" multiple />
+                            </div>
+                        </div>
+
+                        <div class="card-footer">
+                            <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+                            <input type="button" value="Update" class="btn btn-info btn-sm" id="btnupdate" onclick="UpdateOrganization()" />
+                            <input type="button" value="Cancel" class="btn btn-danger btn-sm" onclick="ClearData()" />
+                            <p style="color:forestgreen">
+                                @ViewBag.msg
+                            </p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+
+            <div class="col-md-8">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>OrganizationId</th>
+                            <th>OrganizationName</th>
+                            <th>Address</th>
+                            <th>GSTNumber</th>
+                            <th>PANNumber</th>
+                            <th>TANNumber</th>
+                            <th>LandLineNumber</th>
+                            <th>MobileNumber</th>
+                            <th>EmailAddress</th>
+                            <th>Logo</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tbldata">
+                    </tbody> 
+                </table>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
+
+

@@ -1,0 +1,438 @@
+﻿@using ERPSystem_Dtos
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@model StudentDetailDto
+
+@{
+    ViewData["Title"] = "Student Details";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<html>
+<head>
+
+    <style>
+
+            body {
+                background: #eef7ff;
+            }
+
+            .registration-card {
+                border-radius: 25px;
+                overflow: hidden;
+                box-shadow: 0px 8px 25px rgba(0,0,0,0.12);
+                background: white;
+            }
+
+            .left-panel {
+                background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+                color: white;
+                min-height: 100%;
+            }
+
+                .left-panel h2 {
+                    font-weight: 700;
+                }
+
+            .right-panel {
+                background: #fff;
+            }
+
+            .form-control,
+            .form-select {
+                border-radius: 12px;
+                padding: 10px;
+            }
+
+            .table-card {
+                margin-top: 20px;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+                background: white;
+            }
+
+    </style>
+
+    <script>
+
+            const FetchStudents = async () => {
+
+                const response =
+                    await fetch("/Accountant/StudentDetails/GetStudents");
+
+                const students =await response.json();
+                console.log(students);
+
+                let data = "";
+
+                students.forEach(function (d, k) {
+
+                    data += "<tr>"
+
+                        + "<td>" + (k + 1) + "</td>"
+                        + "<td>" + d.studentName + "</td>"
+                        + "<td>" + d.gender + "</td>"
+                        + "<td>" + d.emailAddress + "</td>"
+                        +"<td>"+d.permenantIdentitficationNumber+"</td>"
+                        + "<td>" + d.mobileNumber + "</td>"
+                        + "<td>" + d.cityName + "</td>"
+                        + "<td>" + d.branchName + "</td>"
+
+                        + "<td>"
+
+                        + "<input type='button' value='View' onclick='ViewStudent(" + d.studentId + ")' class='btn btn-info btn-sm me-1'/> "
+
+                        + "<input type='button' value='Delete' onclick='DeleteStudent(" + d.studentId + ")' class='btn btn-danger btn-sm'/>"
+
+                        + "</td>"
+
+                        + "</tr>";
+                });
+
+                document.getElementById("tbldata").innerHTML = data;
+            }
+
+            FetchStudents();
+
+            const ViewStudent = async (id) => {
+
+                const response =
+                    await fetch("/Accountant/StudentDetails/GetStudent/" + id);
+
+                const s = await response.json();
+
+                document.getElementById("txt_studentid").value = s.studentId;
+                document.getElementById("txt_studentname").value = s.studentName;
+                document.getElementById("txt_gender").value = s.gender;
+                document.getElementById("txt_email").value = s.emailAddress;
+                document.getElementById("txt_mobile").value = s.mobileNumber;
+                document.getElementById("txt_birthdate").value = s.birthDate.split('T')[0];
+                document.getElementById("txt_alternate").value = s.alternateNumber;
+                document.getElementById("txt_parentname").value = s.parentName;
+                document.getElementById("txt_parentmobile").value = s.parentMobileNumber;
+                document.getElementById("txt_cityid").value = s.cityId;
+                document.getElementById("txt_pin").value = s.permenantIdentitficationNumber;
+                document.getElementById("txt_branchid").value = s.branchId;
+
+                document.getElementById("btnupdate").hidden = false;
+                document.getElementById("btnsubmit").hidden = true;
+            }
+
+            const UpdateStudent = async () => {
+
+                var student = {
+
+                    StudentId:
+                        document.getElementById("txt_studentid").value,
+
+                    StudentName:
+                        document.getElementById("txt_studentname").value,
+
+                    Gender:
+                        document.getElementById("txt_gender").value,
+
+                    EmailAddress:
+                        document.getElementById("txt_email").value,
+
+                    MobileNumber:
+                        document.getElementById("txt_mobile").value,
+
+                    BirthDate:
+                        document.getElementById("txt_birthdate").value,
+
+                    AlternateNumber:
+                        document.getElementById("txt_alternate").value,
+
+                    ParentName:
+                        document.getElementById("txt_parentname").value,
+
+                    ParentMobileNumber:
+                        document.getElementById("txt_parentmobile").value,
+
+                    CityId:
+                        document.getElementById("txt_cityid").value,
+
+                    PermenantIdentitficationNumber:
+                        document.getElementById("txt_pin").value,
+
+                    BranchId:
+                        document.getElementById("txt_branchid").value
+                };
+
+                await fetch
+                (
+                    "/Accountant/StudentDetails/UpdateStudent",
+                    {
+                        method: 'POST',
+
+                        body: JSON.stringify(student),
+
+                        headers:
+                        {
+                            "Content-Type": "application/json"
+                        }
+                    }
+                );
+
+                alert("Student Updated Successfully");
+
+                FetchStudents();
+
+                ClearData();
+            }
+
+            const DeleteStudent = async (id) => {
+
+                if (confirm("Are you Sure ?")) {
+
+                    await fetch
+                    (
+                        "/Accountant/StudentDetails/DeleteStudent?id=" + id,
+                        {
+                            method: 'POST'
+                        }
+                    );
+
+                    alert("Student Deleted Successfully");
+
+                    FetchStudents();
+                }
+            }
+
+            const ClearData = () => {
+
+                document.getElementById("txt_studentid").value = "";
+                document.getElementById("txt_studentname").value = "";
+                document.getElementById("txt_gender").value = "";
+                document.getElementById("txt_email").value = "";
+                document.getElementById("txt_mobile").value = "";
+                document.getElementById("txt_birthdate").value = "";
+                document.getElementById("txt_alternate").value = "";
+                document.getElementById("txt_parentname").value = "";
+                document.getElementById("txt_parentmobile").value = "";
+                document.getElementById("txt_cityid").value = "";
+                //document.getElementById("txt_pin").value = "";
+                document.getElementById("txt_branchid").value = "";
+
+                document.getElementById("btnupdate").hidden = true;
+                document.getElementById("btnsubmit").hidden = false;
+            }
+
+    </script>
+
+</head>
+
+<body onload="ClearData()">
+
+    <div class="container py-5">
+
+        <div class="registration-card">
+
+            <div class="row g-0">
+
+               
+
+                <div class="col-md-4 d-none d-md-flex flex-column justify-content-center align-items-center text-center p-5 left-panel">
+
+                    <h2 class="mb-3">Student Details</h2>
+
+                    <p>
+                        Manage student details quickly and efficiently.
+                    </p>
+
+                    <img src="https://img.freepik.com/free-vector/college-students-concept-illustration_114360-1455.jpg"
+                         class="img-fluid rounded-4 shadow"
+                         style="max-width:250px;" />
+
+                </div>
+
+                <div class="col-md-8 right-panel p-5">
+
+                    @using (Html.BeginForm())
+                    {
+
+                        <h3 class="text-center mb-4">
+                            Student Form
+                        </h3>
+
+                        <span style="color:green">@ViewBag.msg</span>
+                        <span style="color:red">@ViewBag.errormsg</span>
+
+                        @Html.HiddenFor(x => x.StudentId, new { id = "txt_studentid" })
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Student Name</label>
+
+                                @Html.TextBoxFor(x => x.StudentName,new{@class = "form-control",id = "txt_studentname"})
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Gender</label>
+
+                                @Html.DropDownListFor(x => x.Gender,
+                                         new List<SelectListItem>()
+                                         {
+                                            new SelectListItem(){Text = "Male",Value = "Male"},
+                                            new SelectListItem(){Text = "Female",Value = "Female"}
+                                         },
+                                         "Select Gender",
+                                         new
+                                         {
+                                             @class = "form-select",
+                                             id = "txt_gender"
+                                         })
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Email Address</label>
+
+                                @Html.TextBoxFor(x => x.EmailAddress,new{@class = "form-control",id = "txt_email"})
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Mobile Number</label>
+
+                                @Html.TextBoxFor(x => x.MobileNumber,new{@class = "form-control",id = "txt_mobile"})
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Birth Date</label>
+
+                                @Html.TextBoxFor(x => x.BirthDate,"{0:yyyy-MM-dd}",new{type = "date",@class = "form-control",id = "txt_birthdate"})
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Alternate Number</label>
+
+                                @Html.TextBoxFor(x => x.AlternateNumber,new{@class = "form-control",id = "txt_alternate"})
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Parent Name</label>
+
+                                @Html.TextBoxFor(x => x.ParentName,new{@class = "form-control",id = "txt_parentname"})
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Parent Mobile Number</label>
+
+                                @Html.TextBoxFor(x => x.ParentMobileNumber,new{@class = "form-control",id = "txt_parentmobile"})
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Select City</label>
+
+                                @Html.DropDownListFor(x => x.CityId,ViewBag.City as SelectList,"Select City",new{@class = "form-select",id = "txt_cityid"})
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Select Branch</label>
+
+                                @Html.DropDownListFor(x => x.BranchId,ViewBag.Branch as SelectList,"Select Branch",new{@class = "form-select",id = "txt_branchid"})
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label>Student Code</label>
+
+                            @Html.TextBoxFor(x => x.PermenantIdentitficationNumber,new{@class = "form-control",id = "txt_pin",@readonly = "readonly"})
+
+                        </div>
+
+                        <div class="mt-4">
+
+                            <input type="submit"value="Submit"class="btn btn-primary"id="btnsubmit" />
+
+                            <input type="button"value="Update"class="btn btn-info"onclick="UpdateStudent()"id="btnupdate"hidden />
+
+                            <input type="button"value="Cancel"class="btn btn-danger"onclick="ClearData()" />
+
+                        </div>
+
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-card p-4">
+
+            <h3 class="mb-4 text-center">
+                Student Details List
+            </h3>
+
+            <table class="table table-striped table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Sr No</th>
+                        <th>Name</th>
+                        <th>Gender</th>
+                        <th>Email</th>
+                        <th>StudentCode</th>
+                        <th>Mobile</th>
+                        <th>City</th>
+                        <th>Branch</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tbldata"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

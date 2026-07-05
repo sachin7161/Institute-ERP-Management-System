@@ -1,0 +1,132 @@
+﻿@using ERPSystem_Dtos
+@model CourseStatusDto
+
+@{
+    ViewData["Title"] = "CourseStatus";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+<html>
+    <head>
+    <script>
+            const FetchCourseStatus = async () => {
+                const res = await fetch("/Admin/CourseStatus/GetCourseStatuses");
+                const data = await res.json();
+
+                let rows = "";
+                data.forEach(function(d, i){
+                    rows += "<tr>"
+                        +"<td>"+(i + 1)+"</td>"
+                        +"<td>"+d.courseStatus+"</td>"
+                        +"<td>"
+                            +"<input type='button' value='View' onclick='ViewCourseStatus("+d.courseStatusId+")' class='btn btn-info btn-sm'/>"
+                            +"<input type='button'value='Delete' onclick='DeleteCourseStatus("+d.courseStatusId+")' class='btn btn-danger btn-sm'/>"
+                        +"</td>"
+                    +"</tr>"
+                });
+                document.getElementById("tbldata").innerHTML = rows;
+                
+            }
+
+            FetchCourseStatus();
+
+              const ViewCourseStatus = async (id) => {
+                const res = await fetch("/Admin/CourseStatus/GetCourseStatus/" + id);
+                const d = await res.json();
+
+                document.getElementById("txt_id").value = d.courseStatusId;
+                document.getElementById("txt_name").value = d.courseStatus ; 
+
+                
+                document.getElementById("btnupdate").removeAttribute("hidden");
+                document.getElementById("btnsubmit").setAttribute("hidden", true);
+            }
+
+            const UpdateCourseStatus = async () => {
+                const obj = {
+                    CourseStatusId:document.getElementById("txt_id").value,
+                    CourseStatus:document.getElementById("txt_name").value
+                };
+
+                await fetch("/Admin/CourseStatus/UpdateCourseStatus", {
+                    method: "POST",
+                    body: JSON.stringify(obj),
+                    headers: { "Content-Type": "application/json" }
+                });
+
+                alert("Updated");
+                ClearData();
+                FetchCourseStatus();
+            }
+
+            const DeleteCourseStatus = async (id) => {
+                if (confirm("Are you sure?")) {
+                    await fetch("/Admin/CourseStatus/DeleteCourseStatus?id=" + id, {
+                        method: "POST"
+                    });
+
+                    alert("Deleted");
+                    FetchCourseStatus();
+                }
+            }
+
+            const ClearData = () => {
+                document.getElementById("txt_id").value="";
+                document.getElementById("txt_name").value = "";
+                
+                document.getElementById("btnupdate").setAttribute("hidden",true);
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+                
+            }
+    </script>
+    </head>
+    <body onload="ClearData()">
+    <div class="row">
+        <div class="col-md-4">
+            @using (Html.BeginForm())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Course Status</h4>
+                    </div>
+
+                    <div class="card-body">
+
+                        @Html.HiddenFor(e => e.CourseStatusId, new { id = "txt_id" })
+
+                        <div class="mb-3">
+                            <label>Status Name</label>
+                            @Html.TextBoxFor(e => e.StatusName,
+                            new { @class = "form-control", id = "txt_name" })
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+                        <input type="button" value="Update" class="btn btn-info btn-sm" onclick="UpdateCourseStatus()" id="btnupdate" hidden />
+                        <input type="button" value="Cancel" class="btn btn-danger btn-sm" onclick="ClearData()" />
+
+                        <h5 style="color:green">@ViewBag.msg</h5>
+                        <h5 style="color:red">@ViewBag.errormsg</h5>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-8">
+            <table class="table table-hover table-striped">
+                <thead>
+                    <tr>
+                        <th>Sr</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tbldata"></tbody>
+            </table>
+        </div>
+    </div>
+    </body>
+</html>
+

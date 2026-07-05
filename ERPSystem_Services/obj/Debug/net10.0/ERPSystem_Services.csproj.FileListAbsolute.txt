@@ -1,0 +1,15 @@
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\ERPSystem_Services.csproj.AssemblyReference.cache
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\ERPSystem_Services.GeneratedMSBuildEditorConfig.editorconfig
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\ERPSystem_Services.AssemblyInfoInputs.cache
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\ERPSystem_Services.AssemblyInfo.cs
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\ERPSystem_Services.csproj.CoreCompileInputs.cache
+D:\CiitProject\ERPSystem\ERPSystem_Services\bin\Debug\net10.0\ERPSystem_Services.deps.json
+D:\CiitProject\ERPSystem\ERPSystem_Services\bin\Debug\net10.0\ERPSystem_Services.dll
+D:\CiitProject\ERPSystem\ERPSystem_Services\bin\Debug\net10.0\ERPSystem_Services.pdb
+D:\CiitProject\ERPSystem\ERPSystem_Services\bin\Debug\net10.0\ERPSystem_Dtos.dll
+D:\CiitProject\ERPSystem\ERPSystem_Services\bin\Debug\net10.0\ERPSystem_Dtos.pdb
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\ERPSyste.98F8CB33.Up2Date
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\ERPSystem_Services.dll
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\refint\ERPSystem_Services.dll
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\ERPSystem_Services.pdb
+D:\CiitProject\ERPSystem\ERPSystem_Services\obj\Debug\net10.0\ref\ERPSystem_Services.dll

@@ -1,0 +1,191 @@
+﻿@using ERPSystem_Dtos
+@model BranchDto
+
+@{
+    ViewData["Title"] = "AddBranch";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<html>
+    <head>
+    <script>
+            const FetchBranch = async () => {
+                const res = await fetch("/Admin/Branch/GetBranches");
+                const data = await res.json();
+
+                            let rows = "";
+            data.forEach((d, i) => {
+                rows += "<tr>"
+                    + "<td>" + (i + 1) + "</td>"
+                    + "<td>" + d.branchType + "</td>"
+                    + "<td>" + d.cityName + "</td>"
+                    + "<td>" + d.branchCode + "</td>"
+                    + "<td>" + d.contactNumber + "</td>"
+                    + "<td>"
+                        + "<input type='button' value='View' onclick='ViewBranch(" + d.branchId + ")' class='btn btn-info btn-sm'/>"
+                        + "<input type='button' value='Delete' onclick='DeleteBranch(" + d.branchId + ")' class='btn btn-danger btn-sm'/>"
+                    + "</td>"
+                + "</tr>";
+            });
+            document.getElementById("tbldata").innerHTML = rows;
+                
+            }
+
+            FetchBranch();
+
+               const ViewBranch = async (id) => {
+                const res = await fetch("/Admin/Branch/GetBranch/" + id);
+                const b = await res.json();
+                console.log(b);
+
+                document.getElementById("txt_id").value = b.branchId ;
+                document.getElementById("txt_type").value = b.branchTypeId ;
+                document.getElementById("txt_city").value = b.cityId ;
+                document.getElementById("txt_address").value = b.address ;
+                document.getElementById("txt_contact").value = b.contactNumber ; 
+                document.getElementById("txt_email").value = b.emailAddress ;
+                document.getElementById("txt_code").value = b.branchCode ;
+
+                document.getElementById("btnupdate").removeAttribute("hidden");
+                document.getElementById("btnsubmit").setAttribute("hidden", true);
+            };
+
+            const UpdateBranch = async () => {
+
+                const obj = {
+                    BranchId: document.getElementById("txt_id").value,
+                    BranchTypeId: document.getElementById("txt_type").value,
+                    CityId: document.getElementById("txt_city").value,
+                    Address: document.getElementById("txt_address").value,
+                    ContactNumber: document.getElementById("txt_contact").value,
+                    EmailAddress: document.getElementById("txt_email").value,
+                    BranchCode: document.getElementById("txt_code").value
+                };
+
+                await fetch("/Admin/Branch/UpdateBranch", {
+                    method: "POST",
+                    body: JSON.stringify(obj),
+                    headers: { "Content-Type": "application/json" }
+                });
+
+                alert("Updated");
+                ClearData();
+                FetchBranch();
+            };
+
+            const DeleteBranch = async (id) => {
+                if (confirm("Are you sure?")) {
+                    await fetch("/Admin/Branch/DeleteBranch?id=" + id, {
+                        method: "POST"
+                    });
+
+                    alert("Deleted");
+                    FetchBranch();
+                }
+            };
+
+            const ClearData = () => {
+                document.getElementById("txt_id").value = "";
+                document.getElementById("txt_type").value = "";
+                document.getElementById("txt_city").value = "";
+                document.getElementById("txt_address").value = "";
+                document.getElementById("txt_contact").value = "";
+                document.getElementById("txt_email").value = "";
+                document.getElementById("txt_code").value = "";
+
+                document.getElementById("btnupdate").setAttribute("hidden", true);
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+            };
+
+    </script>
+    </head>
+    <body onload="ClearData()">
+    <div class="row">
+
+        <div class="col-md-4">
+            @using (Html.BeginForm())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Add Branch</h4>
+                    </div>
+
+                    <div class="card-body">
+
+                        @Html.HiddenFor(e => e.BranchId, new { id = "txt_id" })
+
+                        <div class="mb-2">
+                            <label>Branch Type</label>
+                            @Html.DropDownListFor(e => e.BranchTypeId,
+                            ViewBag.BranchType as SelectList,
+                            "Select Type",
+                            new { @class = "form-control", id = "txt_type" })
+                        </div>
+
+                        <div class="mb-2">
+                            <label>City</label>
+                            @Html.DropDownListFor(e => e.CityId,
+                            ViewBag.City as SelectList,
+                            "Select City",
+                            new { @class = "form-control", id = "txt_city" })
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Address</label>
+                            @Html.TextBoxFor(e => e.Address,
+                            new { @class = "form-control", id = "txt_address" })
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Contact</label>
+                            @Html.TextBoxFor(e => e.ContactNumber,
+                            new { @class = "form-control", id = "txt_contact" })
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Email</label>
+                            @Html.TextBoxFor(e => e.EmailAddress,
+                            new { @class = "form-control", id = "txt_email" })
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Branch Code</label>
+                            @Html.TextBoxFor(e => e.BranchCode,
+                            new { @class = "form-control", id = "txt_code" })
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+                        <input type="button" value="Update" class="btn btn-info btn-sm" onclick="UpdateBranch()" id="btnupdate" hidden />
+                        <input type="button" value="Cancel" class="btn btn-danger btn-sm" onclick="ClearData()" />
+
+                        <h5 style="color:green">@ViewBag.msg</h5>
+                        <h5 style="color:red">@ViewBag.errormsg</h5>
+                    </div>
+                </div>
+            }
+        </div>
+
+       
+        <div class="col-md-8">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Sr</th>
+                        <th>Type</th>
+                        <th>City</th>
+                        <th>Code</th>
+                        <th>Contact</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tbldata"></tbody>
+            </table>
+        </div>
+
+    </div>
+    </body>
+</html>

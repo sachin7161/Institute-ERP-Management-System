@@ -1,0 +1,295 @@
+﻿@using ERPSystem_Dtos
+@model BatchDto
+@{
+    ViewData["Title"] = "AddBatch";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<html>
+    <head>
+        <style>
+
+            body {
+                background: #eef7ff;
+            }
+
+            .registration-card {
+                border-radius: 25px;
+                overflow: hidden;
+                box-shadow: 0px 8px 25px rgba(0,0,0,0.12);
+                background: white;
+            }
+
+            .left-panel {
+                background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+                color: white;
+                min-height: 100%;
+            }
+
+                .left-panel h2 {
+                    font-weight: 700;
+                }
+
+            .right-panel {
+                background: #fff;
+            }
+
+            .form-control,
+            .form-select {
+                border-radius: 12px;
+                padding: 10px;
+            }
+
+            .btn-register {
+                background: linear-gradient(135deg, #38bdf8, #0284c7);
+                border: none;
+                color: white;
+                padding: 12px;
+                border-radius: 12px;
+                font-size: 16px;
+                font-weight: 600;
+            }
+
+            .table-card {
+                margin-top: 20px;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+                background: white;
+            }
+        </style>
+        <script>
+            const FetchBatch= async()=>{
+                const response= await fetch("/GroupLeader/Batch/GetBatches");
+                const batchs=await response.json();
+                console.log(batchs);
+                 var data="";
+                batchs.forEach(function(d,k){
+                    data+="<tr>"
+                    +"<td>"+(k+1)+"</td>"
+                    +"<td>"+d.batchName+"</td>"
+                    +"<td>"+d.topicName+"</td>"
+                    +"<td>"+d.employeeName+"</td>"
+                    +"<td>"+new Date(d.startDate).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+"</td>"
+                    +"<td>"+d.startTime+"</td>"
+                    +"<td>"+d.endTime+"</td>"
+                    +"<td>"+"<input type='button' value='View' onclick='ViewBatch("+d.batchId+")'class='btn btn-primary btn-sm me-2'/>"
+                   +"<input type='button' value='Delete' onclick='DeleteBatch("+d.batchId+")'class='btn btn-danger btn-sm'/>"+"</td>"
+                    +"</tr>"
+                })
+                document.getElementById("tbldata").innerHTML=data;
+            }
+            FetchBatch();
+
+            const ViewBatch=async(id)=>{
+                const response=await fetch("/GroupLeader/Batch/GetBatch?id="+id);
+                const b= await response.json();
+                console.log(b.startDate);
+                document.getElementById("txt_batchid").value=b.batchId;
+                document.getElementById("txt_batchname").value=b.batchName;
+                document.getElementById("ddl_selectTopic").value=b.topicId;
+                        document.getElementById("txt_startdate").value =
+            b.startDate.split('T')[0];
+                document.getElementById("txt_starttime").value=b.startTime;
+                document.getElementById("txt_endtime").value=b.endTime;
+                document.getElementById("ddl_employee").value=b.employeeId;
+                document.getElementById("btnsubmit").setAttribute("hidden",true);
+                document.getElementById("btnupdate").removeAttribute("hidden");
+                FetchBatch();
+            }
+
+            const UpdateStudent=async()=>{
+                const obj={
+                    BatchId: document.getElementById("txt_batchid").value,
+                    BatchName:document.getElementById("txt_batchname").value,
+                    TopicId:document.getElementById("ddl_selectTopic").value,
+                    StartDate:document.getElementById("txt_startdate").value,
+                    StartTime:document.getElementById("txt_starttime").value,
+                    EndTime:document.getElementById("txt_endtime").value,
+                    EmployeeId:document.getElementById("ddl_employee").value
+                };
+                const response=await fetch("/GroupLeader/Batch/UpdateBatch",{
+                    method:"POST",
+                    body:JSON.stringify(obj),
+                    headers:{
+                        "Content-Type":"application/json"
+                    }
+                });
+                alert("UpdateBatch");
+                FetchBatch();
+            }
+
+            const DeleteBatch=async(id)=>{
+                const response=await fetch("/GroupLeader/Batch/Deletebatch?id="+id,{
+                    method:"POST"
+                });
+                alert("Delete Successfully");
+                FetchBatch();
+                Cleardata();
+            }
+
+            const Cleardata=()=>{
+                    document.getElementById("txt_batchid").value="";
+                    document.getElementById("txt_batchname").value="";
+                    document.getElementById("ddl_selectTopic").value="";
+                    document.getElementById("txt_startdate").value="";
+                    document.getElementById("txt_starttime").value="";
+                    document.getElementById("txt_endtime").value="";
+                    document.getElementById("ddl_employee").value="";
+                    document.getElementById("btnsubmit").removeAttribute("hidden");
+                    document.getElementById("btnupdate").setAttribute("hidden",true);
+                    FetchBatch();
+            }
+
+
+        </script>
+    </head>
+    <body onload="Cleardata()">
+    <div class="container py-5">
+
+        <div class="registration-card">
+
+            <div class="row g-0">
+
+              
+                <div class="col-md-4 d-none d-md-flex flex-column justify-content-center align-items-center text-center p-5 left-panel">
+
+                    <h2 class="mb-3">Batch Add</h2>
+
+                    <p>
+                        Manage student course registrations quickly and efficiently.
+                    </p>
+
+                    <img src="https://img.freepik.com/free-vector/online-certification-illustration_23-2148575636.jpg"
+                         class="img-fluid rounded-4 shadow"
+                         style="max-width:250px;" />
+
+                </div>
+
+               
+                <div class="col-md-8 right-panel p-5">
+
+                    @using (Html.BeginForm())
+                    {
+
+                        <h3 class="text-center mb-4">
+                            Registration Form
+                        </h3>
+
+                        <span style="color:green">@ViewBag.msg</span>
+                        <span style="color:red">@ViewBag.error</span>
+
+                        @Html.HiddenFor(x => x.BatchId,new{id="txt_batchid"})
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Batch Name</label>
+
+                                @Html.TextBoxFor(x=>x.BatchName,new{@class="form-control",Id="txt_batchname"})
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Topic Name</label>
+
+                                @Html.DropDownListFor(x => x.TopicId, ViewBag.Topics as SelectList, "Select Topic", new { @class = "form-select",id="ddl_selectTopic" })
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Start Date</label>
+
+                                @Html.TextBoxFor(x => x.StartDate, "{0:yyyy-MM-dd}", new { type = "date", @class = "form-control", id = "txt_startdate" })
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Start Time</label>
+
+                                @Html.TextBoxFor(x => x.StartTime, new {Type="time", @class = "form-control",id="txt_starttime" })
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>End Time</label>
+
+                                @Html.TextBoxFor(x => x.EndTime, new { @class = "form-control",type="time" ,id="txt_endtime"})
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Employee</label>
+
+                                @Html.DropDownListFor(x => x.EmployeeId, ViewBag.Employee as SelectList, "Select Employee", new { @class = "form-select",id="ddl_employee" })
+
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4">
+
+                            <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+
+                            <input type="button" value="Update" class="btn btn-info btn-sm" id="btnupdate" onclick="UpdateStudent()" />
+
+                            <input type="reset" value="Cancel" class="btn btn-danger btn-sm" onclick="Cleardata()" />
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+      
+        <div class="table-card p-4">
+
+            <h3 class="mb-4 text-center">
+               Batch Details
+            </h3>
+
+            <table class="table table-striped table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Sr No</th>
+                        <th>Batch Name</th>
+                        <th>Topic Name</th>
+                        <th>Employee Name</th>
+                        <th>Start Date</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tbldata"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+    </body>
+</html>
+

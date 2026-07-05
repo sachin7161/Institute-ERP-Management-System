@@ -1,0 +1,297 @@
+﻿@using ERPSystem_Dtos
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+
+    body {
+        background: #f4f6fb;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* Sidebar */
+
+    .sidebar {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        width: 280px;
+        height: calc(100vh - 70px);
+        background: #140C44;
+        overflow-y: auto;
+        padding-top: 15px;
+    }
+
+    .sidebar-header {
+        padding: 20px 25px;
+        margin-bottom: 15px;
+    }
+
+        .sidebar-header h4 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 0;
+        }
+
+        .sidebar-header small {
+            color: #b4b6d4;
+        }
+
+    .sidebar h5 {
+        display: none;
+    }
+
+    .sidebar hr {
+        display: none;
+    }
+
+    .sidebar-link {
+        margin: 8px 15px;
+        padding: 14px 18px !important;
+        border-radius: 16px;
+        color: #d8d6ff !important;
+        font-size: 15px;
+        font-weight: 500;
+        transition: all .3s ease;
+    }
+
+        .sidebar-link:hover {
+            background: #24185f;
+            color: #fff !important;
+            transform: translateX(4px);
+        }
+
+    /* Content */
+
+    .content-wrapper {
+        margin-left: 280px;
+        padding: 25px;
+    }
+
+    .content-area {
+        background: white;
+        border-radius: 24px;
+        padding: 30px;
+        min-height: 90vh;
+        box-shadow: 0 10px 35px rgba(0,0,0,.05);
+    }
+
+    .page-title {
+        margin-bottom: 25px;
+    }
+
+        .page-title h2 {
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .page-title p {
+            color: #6b7280;
+            margin: 0;
+        }
+
+    .menu-group {
+        margin-bottom: 20px;
+    }
+
+    .menu-caption {
+        margin: 18px 20px 10px;
+        padding-bottom: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #ffffff;
+        border-bottom: 1px solid rgba(255,255,255,.15);
+    }
+
+    .sidebar::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+        background: #4338ca;
+        border-radius: 10px;
+    }
+
+</style>
+
+<div class="container-fluid p-0">
+
+    <div class="sidebar">
+
+        <div class="sidebar-header">
+            <h4>ERP System</h4>
+            <small>Training Institute ERP</small>
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="menu-group">
+
+                <div class="menu-caption">
+                    Administration
+                </div>
+
+                <ul class="nav flex-column">
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/State/AddState">State</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/City/AddCity">City</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/Qualification/AddQualification">Qualification</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/Hobby/AddHobby">Hobby</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/LeadSource/AddLeadSource">Lead Source</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/EnquiryFors/AddEnquiryFor">Enquiry</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/OragnizationDetails/Index">Organization</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/BranchType/AddBranchType">Branch Type</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/Branch/AddBranch">Branch</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/CourseStatus/AddCourseStatus">Course Status</a>
+                    </li>
+
+                </ul>
+
+            </div>
+        }
+
+        @if (User.IsInRole("Developer"))
+        {
+            <div class="menu-group">
+
+                <div class="menu-caption">Development</div>
+
+                <ul class="nav flex-column">
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Admin/ProfilePhoto/Index">Profile</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Developer/TrainingCourses/AddCourse">Course</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Developer/TrainingTopics/AddtrainingTopic">Topic</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Developer/TopicContents/AddTopicContent">Content</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Developer/Questions/AddQuestion">Question</a>
+                    </li>
+
+                </ul>
+
+            </div>
+        }
+
+        @if (User.IsInRole("SuperUser"))
+        {
+            <div class="menu-group">
+
+                <div class="menu-caption">Security</div>
+
+                <ul class="nav flex-column">
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/SuperUser/Roles/Roles">View Roles</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/SuperUser/Roles/Users">View Users</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/SuperUser/Roles/CreateRole">Create Role</a>
+                    </li>
+
+                </ul>
+
+            </div>
+        }
+
+        @if (User.IsInRole("Accountant"))
+        {
+            <div class="menu-group">
+
+                <div class="menu-caption">Accounts</div>
+
+                <ul class="nav flex-column">
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Accountant/StudentDetails/AddStudentDetails">Add Student</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Accountant/Sudentqualification/AddQualification">Student Qualification</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Accountant/StudentRegistrations/StudentRegistration">Student Details</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/Accountant/StudentPayment/PaymentAdd">Payment Details</a>
+                    </li>
+
+                </ul>
+
+            </div>
+        }
+        @if (User.IsInRole("Group Leader"))
+        {
+            <div class="menu-group">
+                <ul>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link"href="/GroupLeader/Batch/AddBatch">AddBatch</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link sidebar-link" href="/GroupLeader/BatchStudents/AddBatchStudent">AddBatch Studednt</a>
+                    </li>
+                </ul>
+            </div>
+            
+        }
+
+    </div>
+
+    <div class="content-wrapper">
+
+        <div class="content-area">
+            @RenderBody()
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,253 @@
+﻿@using ERPSystem_Dtos
+
+@model LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-3 mb-3">
+
+    <div class="row shadow-lg rounded-4 bg-white overflow-hidden mx-auto"
+         style="max-width: 850px;">
+
+        <!-- Left Section -->
+        <div class="col-md-6 py-4 px-4 bg-light
+            d-flex flex-column justify-content-center">
+
+            <h3 class="mb-2 text-center fw-bold text-primary">
+                ERP Employee Login
+            </h3>
+
+            <p class="text-center text-muted mb-4 small">
+                Welcome Back! Please login
+                to continue.
+            </p>
+
+            <!-- Success Message -->
+            @if (ViewBag.successmsg != null)
+            {
+                <div class="alert alert-success
+                    alert-dismissible fade show">
+
+                    @ViewBag.successmsg
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+                </div>
+            }
+
+            <!-- Error Message -->
+            @if (ViewBag.errormsg != null)
+            {
+                <div class="alert alert-danger
+                    alert-dismissible fade show">
+
+                    @ViewBag.errormsg
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+                </div>
+            }
+
+            <!-- Validation Errors -->
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger
+                    alert-dismissible fade show
+                    small">
+
+                    <strong>
+                        Please fix the errors below:
+                    </strong>
+
+                    <ul class="mb-0 mt-2">
+
+                        @foreach (var error in
+                                               ViewData.ModelState.Values
+                                               .SelectMany(v => v.Errors))
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+
+                    </ul>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+                </div>
+            }
+
+            @using (Html.BeginForm(
+                                        "Login",
+                                        "Account",
+                                        FormMethod.Post))
+            {
+
+                <!-- Email -->
+                <div class="mb-3">
+
+                    @Html.LabelFor(
+                        x => x.UserName,
+                        new
+                        {
+                            @class =
+                            "form-label fw-semibold text-primary"
+                        })
+
+                    @Html.TextBoxFor(
+                        x => x.UserName,
+                        new
+                        {
+                            @class = "form-control",
+                            placeholder =
+                            "Enter Email Address"
+                        })
+
+                    @Html.ValidationMessageFor(
+                        x => x.UserName,
+                        "",
+                        new
+                        {
+                            @class = "text-danger small"
+                        })
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+
+                    @Html.LabelFor(
+                        x => x.Password,
+                        new
+                        {
+                            @class =
+                            "form-label fw-semibold text-primary"
+                        })
+
+                    @Html.PasswordFor(
+                        x => x.Password,
+                        new
+                        {
+                            @class = "form-control",
+                            placeholder =
+                            "Enter Password"
+                        })
+
+                    @Html.ValidationMessageFor(
+                        x => x.Password,
+                        "",
+                        new
+                        {
+                            @class = "text-danger small"
+                        })
+                </div>
+
+                <!-- Remember Me -->
+                <div class="form-check mb-3">
+
+                    @Html.CheckBoxFor(
+                        x => x.RememberMe,
+                        new
+                        {
+                            @class = "form-check-input"
+                        })
+
+                    @Html.LabelFor(
+                        x => x.RememberMe,
+                        new
+                        {
+                            @class =
+                            "form-check-label small"
+                        })
+                </div>
+                <a asp-action="ForgotPassword"
+                       asp-controller="Account"
+                       class="text-primary
+                    text-decoration-none
+                    fw-semibold">
+
+                    Forgot PassWord Here
+                </a>
+
+                <!-- Button -->
+                <button type="submit"
+                        class="btn btn-primary
+                    w-100 fw-semibold py-2">
+
+                    Sign In
+                </button>
+                
+
+                <!-- Register -->
+                <p class="mt-3 text-center mb-0">
+
+                    <span class="text-secondary small">
+                        Don't have an account?
+                    </span>
+
+                    <a asp-action="Registration"
+                           asp-controller="Account"
+                           class="text-primary
+                        text-decoration-none
+                        fw-semibold">
+
+                        Register Here
+                    </a>
+                </p>
+                
+
+                    
+                
+            }
+        </div>
+
+        <!-- Right Section -->
+        <div class="col-md-6 py-4 px-4
+            d-flex flex-column
+            justify-content-center
+            align-items-center
+            bg-primary bg-gradient text-white">
+
+            <div class="text-center">
+
+                <h2 class="fw-bold mb-3">
+                    ERP System
+                </h2>
+
+                <p class="small mb-4">
+                    Manage employees, branches,
+                    cities and company workflow
+                    efficiently with our ERP System.
+                </p>
+
+                <img src="https://img.freepik.com/free-vector/mobile-login-concept-illustration_114360-83.jpg"
+                     class="img-fluid rounded-3 shadow"
+                     width="260" />
+
+                <div class="mt-4">
+
+                    <h6 class="fw-bold">
+                        Secure Login
+                    </h6>
+
+                    <p class="small">
+                        Your data is protected
+                        with ASP.NET Core Identity.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

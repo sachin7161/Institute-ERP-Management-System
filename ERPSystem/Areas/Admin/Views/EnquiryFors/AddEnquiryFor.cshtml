@@ -1,0 +1,138 @@
+﻿@using ERPSystem_Dtos
+@model EnquiryForDto
+
+@{
+    ViewData["Title"] = "AddEnquiryFor";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<html>
+<head>
+    <script>
+            const FetchEnquiry = async () => {
+                const response = await fetch("/Admin/EnquiryFors/GetEnquiry");
+                const dataList = await response.json();
+
+                let data = "";
+                dataList.forEach(function (d, k) {
+                    data += "<tr>"
+                        + "<td>" + (k + 1) + "</td>"
+                        + "<td>" + d.enquiryFor + "</td>"
+                        + "<td>"
+                        + "<input type='button' value='View' class='btn btn-info btn-sm' onclick='ViewEnquiry(" + d.enquiryForId + ")'/> "
+                        + "<input type='button' value='Delete' class='btn btn-danger btn-sm' onclick='DeleteEnquiry(" + d.enquiryForId + ")'/>"
+                        + "</td>"
+                        + "</tr>";
+                });
+
+                document.getElementById("tbldata").innerHTML = data;
+            };
+
+            const ViewEnquiry = async (id) => {
+                const response = await fetch("/Admin/EnquiryFors/GetEnquiryById?id=" + id);
+                const d = await response.json();
+
+                document.getElementById("txt_enquiryForId").value = d.enquiryForId;
+                document.getElementById("txt_enquiry").value = d.enquiryFor;
+
+                document.getElementById("btnsubmit").setAttribute("hidden", true);
+                document.getElementById("btnupdate").removeAttribute("hidden");
+            };
+
+            const UpdateEnquiry = async () => {
+
+                let obj = {
+                    EnquiryForId: document.getElementById("txt_enquiryForId").value,
+                    EnquiryFor: document.getElementById("txt_enquiry").value
+                };
+
+                await fetch("/Admin/EnquiryFors/UpdateEnquiry", {
+                    method: "POST",
+                    body: JSON.stringify(obj),
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                });
+
+                alert("Updated Successfully");
+                ClearData();
+                FetchEnquiry();
+            };
+
+            const DeleteEnquiry = async (id) => {
+                if (confirm("Are you sure?")) {
+                    await fetch("/Admin/EnquiryFors/DeleteEnquiry?id=" + id, {
+                        method: "POST"
+                    });
+
+                    alert("Deleted Successfully");
+                    FetchEnquiry();
+                }
+            };
+
+            const ClearData = () => {
+                document.getElementById("txt_enquiryForId").value = "";
+                document.getElementById("txt_enquiry").value = "";
+
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+                document.getElementById("btnupdate").setAttribute("hidden", true);
+            };
+    </script>
+</head>
+
+<body onload="ClearData(); FetchEnquiry();">
+
+    <div class="row">
+        <div class="col-md-4">
+            @using (Html.BeginForm())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Add Enquiry</h4>
+                    </div>
+
+                    <div class="card-body">
+                        @Html.HiddenFor(e => e.EnquiryForId, new { id = "txt_enquiryForId" })
+
+                        <div class="mb-3">
+                            <label>Enter Enquiry</label>
+                            @Html.TextBoxFor(e => e.EnquiryFor, new { @class = "form-control", id = "txt_enquiry" })
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+
+                        <input type="button" value="Update"
+                               onclick="UpdateEnquiry()"
+                               class="btn btn-info btn-sm"
+                               id="btnupdate"
+                               hidden />
+
+                        <input type="button" value="Cancel"
+                               onclick="ClearData()"
+                               class="btn btn-danger btn-sm" />
+
+                        <h5 style="color:green">@ViewBag.msg</h5>
+                        <h5 style="color:red">@ViewBag.errormsg</h5>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-8">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Enquiry For</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbldata"></tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

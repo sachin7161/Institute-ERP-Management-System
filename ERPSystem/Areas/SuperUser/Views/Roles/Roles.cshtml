@@ -1,0 +1,46 @@
+﻿@using ERPSystem.ViewModel
+@model IEnumerable<ListRoleModel>
+@{
+    ViewData["Title"] = "Roles";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<a href="/SuperUser/Roles/CreateRole" class="btn btn-primary">New Role</a>
+<h4>Roles</h4>
+<div class="row">
+   
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>@item.Role</h5>
+                </div>
+                <div class="card-body">
+                    <b>Users(@item.users.Count)</b>
+               
+                    @if (item.users.Count == 0)
+                    {
+                        <p> No user assigned</p>
+                    }
+                    else
+                    {
+                        <ul class="">
+                            @foreach (var u in item.users)
+                            {
+                                <li class="">@u.UserName</li>
+                            }
+                        </ul>
+                    }
+                </div>
+                <div class="card-footer">
+                    <a href="/SuperUser/Roles/AddUsersInRole/@item.Id" class="btn btn-primary btn-sm">Add Users</a>
+                </div>
+            </div>
+               
+        </div>
+    }
+   
+</div>
+
+

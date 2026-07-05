@@ -1,0 +1,385 @@
+﻿@using ERPSystem_Dtos
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@* @model EmployeeDto *@
+@model RegistrationViewModel
+
+
+@{
+    ViewData["Title"] = "Registration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-4">
+
+    <div class="row shadow-lg rounded-4 bg-white overflow-hidden mx-auto"
+         style="max-width:1000px;">
+
+        <!-- Left Section -->
+        <div class="col-md-5 d-none d-md-flex
+            flex-column justify-content-center
+            align-items-center
+            bg-primary bg-gradient text-white p-4">
+
+            <div class="text-center">
+
+                <h3 class="fw-bold mb-3">
+                    ERP Employee Portal
+                </h3>
+
+                <p class="small">
+                    Register Employee Details
+                    and manage your organization efficiently.
+                </p>
+
+                <img src="https://img.freepik.com/free-vector/business-team-concept-illustration_114360-2580.jpg"
+                     class="img-fluid mt-3"
+                     width="220" />
+            </div>
+        </div>
+
+        <!-- Right Section -->
+        <div class="col-md-7 bg-light p-4">
+
+            @using (Html.BeginForm(
+                                    "Registration",
+                                    "Account",
+                                    FormMethod.Post,
+                                    new
+                                    {
+                                        enctype = "multipart/form-data"
+                                    }))
+            {
+                <h3 class="text-center fw-bold mb-4">
+                    Employee Registration
+                </h3>
+
+                @if (ViewBag.successmsg != null)
+                {
+                    <div class="alert alert-success">
+                        @ViewBag.successmsg
+                    </div>
+                }
+
+                @if (ViewBag.errormsg != null)
+                {
+                    <div class="alert alert-danger">
+                        @ViewBag.errormsg
+                    </div>
+                }
+
+                <div class="row">
+
+                    <!-- Employee Name -->
+                    <div class="col-md-6 mb-3">
+
+                        @Html.LabelFor(
+                            x => x.EmployeeName,
+                            new { @class = "form-label" })
+
+                        @Html.TextBoxFor(
+                            x => x.EmployeeName,
+                            new
+                            {
+                                @class = "form-control",
+                                placeholder = "Employee Name"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.EmployeeName,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="col-md-6 mb-3">
+
+                        @Html.LabelFor(
+                            x => x.Gender,
+                            new { @class = "form-label" })
+
+                        @Html.DropDownListFor(
+                            x => x.Gender,
+
+                            new List<SelectListItem>()
+                            {
+                                new SelectListItem()
+                                {
+                                    Text = "Select Gender",
+                                    Value = ""
+                                },
+
+                                new SelectListItem()
+                                {
+                                    Text = "Male",
+                                    Value = "Male"
+                                },
+
+                                new SelectListItem()
+                                {
+                                    Text = "Female",
+                                    Value = "Female"
+                                }
+                            },
+
+                            new
+                            {
+                                @class = "form-select"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.Gender,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <!-- Mobile Number -->
+                    <div class="col-md-6 mb-3">
+
+                        @Html.LabelFor(
+                            x => x.MobileNumber,
+                            new { @class = "form-label" })
+
+                        @Html.TextBoxFor(
+                            x => x.MobileNumber,
+                            new
+                            {
+                                @class = "form-control",
+                                placeholder = "Mobile Number"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.MobileNumber,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                    <!-- Alternate Number -->
+                    <div class="col-md-6 mb-3">
+
+                        @Html.LabelFor(
+                            x => x.AlternateNumber,
+                            new { @class = "form-label" })
+
+                        @Html.TextBoxFor(
+                            x => x.AlternateNumber,
+                            new
+                            {
+                                @class = "form-control",
+                                placeholder = "Alternate Number"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.AlternateNumber,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <!-- Birth Date -->
+                    <div class="col-md-6 mb-3">
+
+                        @Html.LabelFor(
+                            x => x.BirthDate,
+                            new { @class = "form-label" })
+
+                        @Html.TextBoxFor(
+                            x => x.BirthDate,
+                            "{0:yyyy-MM-dd}",
+                            new
+                            {
+                                type = "date",
+                                @class = "form-control"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.BirthDate,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                    <!-- Employee Code -->
+                    <div class="col-md-6 mb-3">
+
+                        @Html.LabelFor(
+                            x => x.EmployeeCode,
+                            new { @class = "form-label" })
+
+                        @Html.TextBoxFor(
+                                        x => x.EmployeeCode,
+                                        new
+                                        {
+                                            @class = "form-control",
+                                            @readonly = "readonly"
+                                        })
+
+                        @Html.ValidationMessageFor(
+                            x => x.EmployeeCode,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <!-- Email + Password Section -->
+                <div class="row">
+
+                    <!-- Email Address -->
+                    <div class="col-md-6 mb-3">
+
+                        @* @Html.LabelFor(
+                            x => x.Username,
+                            new { @class = "form-label" }) *@
+                            <label>Email</label>
+
+                        @Html.TextBoxFor(
+                            x => x.Username,
+                            new
+                            {
+                                @class = "form-control",
+                                placeholder = "Email Address",
+                                type = "email"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.Username,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                    <!-- Password -->
+                    <div class="col-md-6 mb-3">
+
+                        @* @Html.Label("Password",
+                            new { @class = "form-label" }) *@
+                        <label>Password</label>
+
+                        @Html.PasswordFor(
+                            x => x.Password,
+                            new
+                            {
+                                @class = "form-control",
+                                placeholder = "Password"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.Password,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="row">
+
+                    <div class="col-md-12 mb-3">
+
+                        @* @Html.Label("Confirm Password",
+                            new { @class = "form-label" }) *@
+                            <label>Confirm Password</label>
+
+                        @Html.PasswordFor(
+                            x => x.ConfirmPassword,
+                            new
+                            {
+                                @class = "form-control",
+                                placeholder = "Confirm Password"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.ConfirmPassword,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <!-- City Dropdown -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            City
+                        </label>
+
+                        @Html.DropDownListFor(
+                            x => x.CityId,
+
+                            ViewBag.cities as SelectList,
+
+                            "Select City",
+
+                            new
+                            {
+                                @class = "form-select"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.CityId,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                    <!-- Branch Dropdown -->
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Branch
+                        </label>
+
+                        @Html.DropDownListFor(
+                            x => x.BranchId,
+
+                            ViewBag.branches as SelectList,
+
+                            "Select Branch",
+
+                            new
+                            {
+                                @class = "form-select"
+                            })
+
+                        @Html.ValidationMessageFor(
+                            x => x.BranchId,
+                            "",
+                            new { @class = "text-danger" })
+                    </div>
+
+                </div>
+
+                <!-- Profile Photo -->
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Profile Photo
+                    </label>
+
+                    <input type="file"
+                           asp-for="ProfilePhoto"
+                           class="form-control" />
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit"
+                        class="btn btn-primary w-100 fw-bold">
+
+                    Register Employee
+                </button>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

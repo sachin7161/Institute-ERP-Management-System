@@ -1,0 +1,14 @@
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\bin\Debug\net10.0\ERPSystem_Dtos.deps.json
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\bin\Debug\net10.0\ERPSystem_Dtos.dll
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\bin\Debug\net10.0\ERPSystem_Dtos.pdb
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\ERPSystem_Dtos.csproj.AssemblyReference.cache
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\ERPSystem_Dtos.GeneratedMSBuildEditorConfig.editorconfig
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\ERPSystem_Dtos.AssemblyInfoInputs.cache
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\ERPSystem_Dtos.AssemblyInfo.cs
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\ERPSystem_Dtos.csproj.CoreCompileInputs.cache
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\ERPSystem_Dtos.dll
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\refint\ERPSystem_Dtos.dll
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\ERPSystem_Dtos.pdb
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\ref\ERPSystem_Dtos.dll
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\bin\Debug\net10.0\ERPSystem_Dtos.runtimeconfig.json
+D:\CiitProject\ERPSystem\ERPSystem_Dtos\obj\Debug\net10.0\ERPSystem_Dtos.genruntimeconfig.cache

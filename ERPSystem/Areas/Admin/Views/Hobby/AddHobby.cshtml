@@ -1,0 +1,123 @@
+﻿@using ERPSystem_Dtos
+@model HobbyDto
+@{
+    ViewData["Title"] = "AddHobby";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+    List<HobbyDto> lst = (List<HobbyDto>)ViewData["Hobby"];
+}
+<html>
+    <head>
+    <script>
+
+            const FetchHobby=async()=>{
+                const response=await fetch("/Admin/Hobby/GetHobby");
+                const hobby=await response.json();
+                let data="";
+                hobby.forEach(function(d,k){
+                    data+="<tr>"
+                    +"<td>"+(k+1)+"</td>"
+                    +"<td>"+d.hobbyName+"</td>"
+                    +"<td>"
+                   + "<input type='button' value='View' onclick='ViewHobby("+d.hobbyId+")' class='btn btn-primary btn-sm' />"
+                   +" "
+                   +"<input type='button' value='Delete' onclick='DeleteHobby("+d.hobbyId+")' class='btn btn-danger btn-sm'/>"
+                    +"</td>"
+                    +"</tr>"
+                });
+                document.getElementById("tbldata").innerHTML=data;
+            }
+             FetchHobby();
+
+             const ViewHobby=async(id)=>{
+                 const response = await fetch("/Admin/Hobby/GetHobbyById?id=" + id);
+                 const h=await response.json();
+                 console.log(h);
+                 console.log(h.hobbyName);
+                 console.log(h.hobbyName);
+                 document.getElementById("txt_hobbyid").value=h.hobbyId;
+                 document.getElementById("txt_hobbyname").value=h.hobbyName;
+                 document.getElementById("btnupdate").removeAttribute("hidden");
+                 document.getElementById("btnsubmit").setAttribute("hidden",true);
+             }
+
+             const UpdateHobby=async()=>{
+
+                 var hobby={
+                     HobbyId:document.getElementById("txt_hobbyid").value,
+                     hobbyName:document.getElementById("txt_hobbyname").value
+             
+
+                 }
+
+                 const response=await fetch("/Admin/Hobby/Update",{
+                     method:"POST",
+                     body:JSON.stringify(hobby),
+                     headers:{
+                         "Content-Type":"application/json"
+                     }
+
+                 });
+                 alert("Hobby Update");
+                 FetchHobby();
+                 ClearData();
+
+             }
+
+             const ClearData=()=>{
+                 document.getElementById("txt_hobbyid").value="";
+                document.getElementById("txt_hobbyname").value="";
+                 document.getElementById("btnupdate").setAttribute("hidden",true);
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+                FetchHobby();
+             }
+
+
+    </script>
+    </head>
+    <body onload="ClearData()">
+    <div class="row">
+        <div class="col-md-4">
+            @using (Html.BeginForm())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Add Hobby</h4>
+                    </div>
+                    <div class="card-body">
+                        @Html.HiddenFor(e => e.HobbyId, new { Id = "txt_hobbyid" })
+                        <div class="mb-3">
+                            <label>Enter Hobby </label>
+                            @Html.TextBoxFor(e => e.HobbyName, new { @class = "form-control", Id = "txt_hobbyname" })
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+                        <input type="button" value="Update" class="btn btn-info btn-sm" onclick="UpdateHobby()" id="btnupdate" />
+                        <input type="button" value="Cancle" class="btn btn-danger btn-sm" onclick="ClearData()" />
+                        <h2 style="color:green">@ViewBag.msg</h2>
+                        <h2 style="color:green">@ViewBag.errormsg</h2>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>sr no</th>
+                        <th>Hobby Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbldata">
+                </tbody>
+            </table>
+       
+        </div>
+    </div>
+    </body>
+</html>
+
+
+
+

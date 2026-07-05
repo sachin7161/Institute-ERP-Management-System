@@ -1,0 +1,14 @@
+D:\CiitProject\ERPSystem\ERPSystem_Models\bin\Debug\net10.0\ERPSystem_Models.deps.json
+D:\CiitProject\ERPSystem\ERPSystem_Models\bin\Debug\net10.0\ERPSystem_Models.runtimeconfig.json
+D:\CiitProject\ERPSystem\ERPSystem_Models\bin\Debug\net10.0\ERPSystem_Models.dll
+D:\CiitProject\ERPSystem\ERPSystem_Models\bin\Debug\net10.0\ERPSystem_Models.pdb
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\ERPSystem_Models.csproj.AssemblyReference.cache
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\ERPSystem_Models.GeneratedMSBuildEditorConfig.editorconfig
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\ERPSystem_Models.AssemblyInfoInputs.cache
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\ERPSystem_Models.AssemblyInfo.cs
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\ERPSystem_Models.csproj.CoreCompileInputs.cache
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\ERPSystem_Models.dll
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\refint\ERPSystem_Models.dll
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\ERPSystem_Models.pdb
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\ERPSystem_Models.genruntimeconfig.cache
+D:\CiitProject\ERPSystem\ERPSystem_Models\obj\Debug\net10.0\ref\ERPSystem_Models.dll

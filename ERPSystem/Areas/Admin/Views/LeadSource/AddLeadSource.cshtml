@@ -1,0 +1,134 @@
+﻿@using ERPSystem_Dtos
+@model LeadSourceDto
+@{
+    ViewData["Title"] = "AddLeadSource";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+    List<LeadSourceDto> lst = (List<LeadSourceDto>)ViewData["LeadSource"];
+}
+<html>
+    <head>
+    <script>
+
+            const FetchLeadSource=async()=>{
+                const response=await fetch("/Admin/LeadSource/GetAllLeadSource");
+                const lead=await response.json();
+                console.log(lead);
+                let data="";
+                    lead.forEach(function(d,k){
+                    data+="<tr>"
+                    +"<td>"+(k+1)+"</td>"
+                    +"<td>"+d.leadSourceName+"</td>"
+                    +"<td>"
+                    +"<input type='button' value='View' onclick='ViewData("+d.leadSourceId+")' class='btn btn-primary btn-sm'/>"
+                    +" "
+                    +"<input type='button' value='Delete' onclick='DeleteLeadSource("+d.leadSourceId+")' class='btn btn-danger btn-sm'/>"
+                    +"</td>"
+                    +"</tr>"
+                })
+                document.getElementById("tbldata").innerHTML=data;
+            }
+            FetchLeadSource();
+
+
+             const ViewData=async(id)=>{
+            const response=await fetch("/Admin/LeadSource/GetById?id=" + id)
+            const l=await response.json();
+            console.log(l);
+
+            document.getElementById("txt_leadsourceid").value=l.leadSourceId;
+            document.getElementById("txt_leadsourcename").value=l.leadSourceName;
+
+                document.getElementById("btnupdate").removeAttribute("hidden");
+                 
+                document.getElementById("btnsubmit").setAttribute("hidden",true);
+                }
+
+
+            const UpdateLeadSource=async()=>{
+                
+               var lead={
+                   LeadSourceId:document.getElementById("txt_leadsourceid").value,
+                   leadSourceName:document.getElementById("txt_leadsourcename").value,
+               }
+               const response=await fetch("/Admin/LeadSource/UpdateLeadSource", {
+                    method:"POST",
+                    body:JSON.stringify(lead),
+                    headers:{
+                        "Content-Type":"application/json"
+                    }
+                    });
+                    alert("update LeadSource");
+                    ClearData();
+                    FetchLeadSource();
+            }
+
+              const DeleteLeadSource = async (id) => {
+
+                if (confirm("Are You Sure ?")) {
+
+                    await fetch("/Admin/LeadSource/DeleteLeadSource?id=" + id, {
+                        method: "POST"
+                    });
+
+                    alert("Lead Source Deleted");
+                    FetchLeadSource();
+                }
+            }
+
+                const ClearData=()=>{
+                document.getElementById("txt_leadsourceid").value="";
+                document.getElementById("txt_leadsourcename").value="";
+                document.getElementById("btnupdate").setAttribute("hidden",true);
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+                }
+    </script>
+    </head>
+    <body onload="ClearData()">
+    <div class="row">
+        <div class="col-md-4">
+            @using (Html.BeginForm())
+            {
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Add LeadSource</h4>
+                    </div>
+                    <div class="card-body">
+                        @Html.HiddenFor(e => e.LeadSourceId, new { Id = "txt_leadsourceid" })
+                        <div class="mb-3">
+                            <label>Enter LeadSource </label>
+                            @Html.TextBoxFor(e => e.LeadSourceName, new { @class = "form-control", Id = "txt_leadsourcename" })
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <input type="submit" value="Submit" class="btn btn-primary btn-sm" id="btnsubmit" />
+                        <input type="button" value="Update" class="btn btn-info btn-sm" onclick="UpdateLeadSource()" id="btnupdate" />
+                        <input type="button" value="Cancle" class="btn btn-danger btn-sm" onclick="ClearData()" />
+                        <h2 style="color:green">@ViewBag.msg</h2>
+                        <h2 style="color:green">@ViewBag.errormsg</h2>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Sr Number</th>
+                        <th>LeadSource Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tbldata">
+                </tbody>
+            </table>
+       
+        </div>
+    </div>
+
+    </body>
+</html>
+
+
+
+
+

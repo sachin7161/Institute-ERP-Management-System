@@ -1,0 +1,389 @@
+﻿@using ERPSystem_Dtos
+@using Microsoft.AspNetCore.Mvc.Rendering 
+
+@model StudentQualificationDto
+
+@{
+    ViewData["Title"] = "AddQualification";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<html>
+<head>
+
+    <script>
+
+            const FetchQualification = async () => {
+
+                const response =
+                    await fetch("/Accountant/Sudentqualification/GetQualifications");
+
+                const qualifications = await response.json();
+                console.log(qualifications);
+                let data = "";
+
+                qualifications.forEach(function (d, k) {
+
+                    data += "<tr>"
+                        + "<td>" + (k + 1) + "</td>"
+                        + "<td>" + d.studentName + "</td>"
+                        + "<td>" + d.qualificationName + "</td>"
+                        + "<td>" + d.university + "</td>"
+                        + "<td>" + d.medium + "</td>"
+                        + "<td>" + d.passingYear.split('T')[0] + "</td>"
+                        + "<td>" + d.percentage + "</td>"
+                        + "<td>"
+                        + "<input type='button' value='View' onclick='ViewQualification(" + d.studentQualificationId + ")' class='btn btn-info btn-sm'/> "
+                        + "<input type='button' value='Delete' onclick='DeleteQualification(" + d.studentQualificationId + ")' class='btn btn-danger btn-sm'/>"
+                        + "</td>"
+                        + "</tr>";
+                });
+
+                document.getElementById("tbldata").innerHTML = data;
+            }
+
+            FetchQualification();
+
+            const ViewQualification = async (id) => {
+
+                const response =
+                    await fetch("/Accountant/Sudentqualification/GetQualification/" + id);
+
+                const q = await response.json();
+
+                document.getElementById("txt_studentqualificationid").value = q.studentQualificationId;
+                document.getElementById("txt_studentid").value = q.studentId;
+                document.getElementById("txt_qualificationid").value = q.qualificationId;
+                document.getElementById("txt_university").value = q.university;
+                document.getElementById("txt_medium").value = q.medium;
+                document.getElementById("txt_passingyear").value = q.passingYear.split('T')[0];
+                document.getElementById("txt_percentage").value = q.percentage;
+
+                document.getElementById("btnupdate").removeAttribute("hidden");
+
+                document.getElementById("btnsubmit").setAttribute("hidden", true);
+            }
+
+            const UpdateQualification = async () => {
+
+                var qualification = {
+
+                    StudentQualificationId:document.getElementById("txt_studentqualificationid").value,
+
+                    StudentId: document.getElementById("txt_studentid").value,
+
+                    QualificationId:document.getElementById("txt_qualificationid").value,
+
+                    University: document.getElementById("txt_university").value,
+
+                    Medium:  document.getElementById("txt_medium").value,
+
+                    PassingYear:  document.getElementById("txt_passingyear").value,
+
+                    Percentage: document.getElementById("txt_percentage").value
+                };
+
+                await fetch ("/Accountant/Sudentqualification/UpdateQualification",
+                    {
+                        method: 'POST',
+
+                        body: JSON.stringify(qualification),
+
+                        headers:
+                        {
+                            "Content-Type": "application/json"
+                        }
+                    }
+                );
+
+                alert("Qualification Updated");
+
+                FetchQualification();
+
+                ClearData();
+            }
+
+            const DeleteQualification = async (id) => {
+
+                if (confirm("Are you Sure ?")) {
+
+                    await fetch("/Accountant/Sudentqualification/DeleteQualification?id=" + id,
+                        {
+                            method: 'POST'
+                        }
+                    );
+
+                    alert("Qualification Deleted");
+
+                    FetchQualification();
+                }
+            }
+
+            const ClearData = () => {
+
+                document.getElementById("txt_studentqualificationid").value = "";
+                document.getElementById("txt_studentid").value = "";
+                document.getElementById("txt_qualificationid").value = "";
+                document.getElementById("txt_university").value = "";
+                document.getElementById("txt_medium").value = "";
+                document.getElementById("txt_passingyear").value = "";
+                document.getElementById("txt_percentage").value = "";
+
+                document.getElementById("btnupdate").setAttribute("hidden", true);
+
+                document.getElementById("btnsubmit").removeAttribute("hidden");
+            }
+
+    </script>
+    <style>
+
+            body {
+                background: #eef7ff;
+            }
+
+            .registration-card {
+                border-radius: 25px;
+                overflow: hidden;
+                box-shadow: 0px 8px 25px rgba(0,0,0,0.12);
+                background: white;
+            }
+
+            .left-panel {
+                background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+                color: white;
+                min-height: 100%;
+            }
+
+                .left-panel h2 {
+                    font-weight: 700;
+                }
+
+            .right-panel {
+                background: #fff;
+            }
+
+            .form-control,
+            .form-select {
+                border-radius: 12px;
+                padding: 10px;
+            }
+
+            .table-card {
+                margin-top: 20px;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+                background: white;
+            }
+
+    </style>
+
+
+
+</head>
+
+<body onload="ClearData()">
+
+    <div class="container py-5">
+
+        <div class="registration-card">
+
+            <div class="row g-0">
+
+                <!-- Left Panel -->
+
+                <div class="col-md-4 d-none d-md-flex flex-column justify-content-center align-items-center text-center p-5 left-panel">
+
+                    <h2 class="mb-3">Student Qualification</h2>
+
+                    <p>
+                        Manage student qualifications quickly and efficiently.
+                    </p>
+
+                    <img src="https://img.freepik.com/free-vector/online-certification-illustration_23-2148575636.jpg"
+                         class="img-fluid rounded-4 shadow"
+                         style="max-width:250px;" />
+
+                </div>
+
+                <!-- Right Panel -->
+
+                <div class="col-md-8 right-panel p-5">
+
+                    @using (Html.BeginForm())
+                    {
+
+                        <h3 class="text-center mb-4">
+                            Qualification Form
+                        </h3>
+
+                        @Html.HiddenFor(x => x.StudentQualificationId,
+                                 new { id = "txt_studentqualificationid" })
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Select Student</label>
+
+                                @Html.DropDownListFor(
+                                         x => x.StudentId,
+                                         ViewBag.Studentdetails as SelectList,
+                                         "Select Student",
+                                         new
+                                         {
+                                             @class = "form-select",
+                                             id = "txt_studentid"
+                                         })
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Qualification</label>
+
+                                @Html.DropDownListFor(
+                                         x => x.QualificationId,
+                                         ViewBag.StudentQualifications as SelectList,
+                                         "Select Qualification",
+                                         new
+                                         {
+                                             @class = "form-select",
+                                             id = "txt_qualificationid"
+                                         })
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>University</label>
+
+                                @Html.TextBoxFor(
+                                         x => x.University,
+                                         new
+                                         {
+                                             @class = "form-control",
+                                             id = "txt_university"
+                                         })
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Medium</label>
+
+                                @Html.TextBoxFor(
+                                         x => x.Medium,
+                                         new
+                                         {
+                                             @class = "form-control",
+                                             id = "txt_medium"
+                                         })
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Passing Year</label>
+
+                                @Html.TextBoxFor(
+                                         x => x.PassingYear,
+                                         "{0:yyyy-MM-dd}",
+                                         new
+                                         {
+                                             type = "date",
+                                             @class = "form-control",
+                                             id = "txt_passingyear"
+                                         })
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Percentage</label>
+
+                                @Html.TextBoxFor(
+                                         x => x.Percentage,
+                                         new
+                                         {
+                                             @class = "form-control",
+                                             id = "txt_percentage"
+                                         })
+
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4">
+
+                            <input type="submit"
+                                   value="Submit"
+                                   class="btn btn-primary"
+                                   id="btnsubmit" />
+
+                            <input type="button"
+                                   value="Update"
+                                   class="btn btn-info"
+                                   onclick="UpdateQualification()"
+                                   id="btnupdate"
+                                   hidden />
+
+                            <input type="button"
+                                   value="Cancel"
+                                   class="btn btn-danger"
+                                   onclick="ClearData()" />
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Table -->
+
+        <div class="table-card p-4">
+
+            <h3 class="mb-4 text-center">
+                Qualification Details
+            </h3>
+
+            <table class="table table-striped table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Sr No</th>
+                        <th>Student Name</th>
+                        <th>Qualification</th>
+                        <th>University</th>
+                        <th>Medium</th>
+                        <th>Passing Year</th>
+                        <th>Percentage</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tbldata"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

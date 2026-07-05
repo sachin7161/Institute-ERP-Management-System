@@ -1,0 +1,350 @@
+﻿@using ERPSystem_Dtos
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@model StudentRegistrationDto
+
+@{
+    ViewData["Title"] = "Student Registration";
+    Layout = "~/Views/Shared/MyLayout.cshtml";
+}
+
+<html>
+<head>
+
+    <style>
+
+            body {
+                background: #eef7ff;
+            }
+
+            .registration-card {
+                border-radius: 25px;
+                overflow: hidden;
+                box-shadow: 0px 8px 25px rgba(0,0,0,0.12);
+                background: white;
+            }
+
+            .left-panel {
+                background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+                color: white;
+                min-height: 100%;
+            }
+
+                .left-panel h2 {
+                    font-weight: 700;
+                }
+
+            .right-panel {
+                background: #fff;
+            }
+
+            .form-control,
+            .form-select {
+                border-radius: 12px;
+                padding: 10px;
+            }
+
+            .btn-register {
+                background: linear-gradient(135deg, #38bdf8, #0284c7);
+                border: none;
+                color: white;
+                padding: 12px;
+                border-radius: 12px;
+                font-size: 16px;
+                font-weight: 600;
+            }
+
+            .table-card {
+                margin-top: 20px;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+                background: white;
+            }
+
+    </style>
+
+    <script>
+
+            const FetchStudent = async () => {
+
+                const response = await fetch("/Accountant/StudentRegistrations/GetStudentRegistration");
+                const data = await response.json();
+                console.log(data);
+
+                let rows = "";
+
+                data.forEach((d, i) => {
+
+                    rows += "<tr>"
+                        + "<td>" + (i + 1) + "</td>"
+                        + "<td>" + d.studentName + "</td>"
+                        + "<td>" + d.courseName + "</td>"
+                        + "<td>" + d.employeeName + "</td>"
+                        + "<td>" + d.discount + "</td>"
+                        + "<td>" + d.statusName + "</td>"
+                        + "<td>"
+                        + "<input type='button' value='View' class='btn btn-info btn-sm'onclick='ViewRegistrationStudent(" + d.registrationId + ")' /> "
+                        +  "<input type='button' value='Delete' class='btn btn-danger btn-sm' onclick='DeleteStudent(" + d.registrationId + ")' />"
+                        + "</td>"
+                        + "</tr>";
+                });
+
+                document.getElementById("tbldata").innerHTML = rows;
+            }
+
+            FetchStudent();
+
+
+            const ViewRegistrationStudent = async (id) => {
+
+                try {
+
+                    const response = await fetch("/Accountant/StudentRegistrations/GetByIdStudent?id=" + id);
+
+                    if (!response.ok) {
+                        throw new Error("Data not found");
+                    }
+
+                    const data = await response.json();
+                    document.getElementById("RegistrationId").value = data.registrationId;
+                    document.getElementById("StudentId").value = data.studentId;
+                    document.getElementById("CourseId").value = data.courseId;
+                    document.getElementById("EmployeeId").value = data.employeeId;
+                    document.getElementById("RegistrationDate").value = data.registrationDate.split('T')[0];
+                    document.getElementById("Discount").value = data.discount;
+                    document.getElementById("CourseStatusId").value = data.courseStatusId;
+                    document.getElementById("btnsubmit").hidden = true;
+                    document.getElementById("btnupdate").hidden = false;
+
+                }
+                catch (error) {
+                    console.log(error);
+                    alert("Error while fetching data");
+
+                }
+            }
+
+
+             const UpdateStudent = async () => {
+
+                let st = {
+
+                    RegistrationId: document.getElementById("RegistrationId").value,
+                    StudentId: document.getElementById("StudentId").value,
+                    CourseId: document.getElementById("CourseId").value,
+                    EmployeeId: document.getElementById("EmployeeId").value,
+                    RegistrationDate: document.getElementById("RegistrationDate").value,
+                    Discount: document.getElementById("Discount").value,
+                    CourseStatusId: document.getElementById("CourseStatusId").value
+                };
+
+                const response = await fetch("/Accountant/StudentRegistrations/UpdateStudent", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(st)
+
+                });
+
+                if (response.ok) {
+
+                    alert("Record Updated Successfully");
+
+                    FetchStudent();
+
+                    location.reload();
+                }
+                else {
+
+                    alert("Update Failed");
+                }
+            }
+
+             const DeleteStudent = async (id) => {
+
+                if (!confirm("Are you sure to delete ?")) {
+                    return;
+                }
+
+                const response = await fetch("/Accountant/StudentRegistrations/DeleteStudent?id=" + id, {
+
+                    method: "POST"
+
+                });
+
+                if (response.ok) {
+
+                    alert("Record Deleted");
+
+                    FetchStudent();
+                }
+                else {
+
+                    alert("Delete Failed");
+                }
+            }
+
+
+
+   
+
+    </script>
+
+</head>
+
+<body>
+
+    <div class="container py-5">
+
+        <div class="registration-card">
+
+            <div class="row g-0">
+
+              
+                <div class="col-md-4 d-none d-md-flex flex-column justify-content-center align-items-center text-center p-5 left-panel">
+
+                    <h2 class="mb-3">Student Registration</h2>
+
+                    <p>
+                        Manage student course registrations quickly and efficiently.
+                    </p>
+
+                    <img src="https://img.freepik.com/free-vector/online-certification-illustration_23-2148575636.jpg"
+                         class="img-fluid rounded-4 shadow"
+                         style="max-width:250px;" />
+
+                </div>
+
+               
+                <div class="col-md-8 right-panel p-5">
+
+                    @using (Html.BeginForm())
+                    {
+
+                        <h3 class="text-center mb-4">
+                            Registration Form
+                        </h3>
+
+                        <span style="color:green">@ViewBag.msg</span>
+                        <span style="color:red">@ViewBag.error</span>
+
+                        @Html.HiddenFor(x => x.RegistrationId)
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Student</label>
+
+                                @Html.DropDownListFor(x => x.StudentId,ViewBag.students as SelectList,"Select Student",new { @class = "form-select" })
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Course</label>
+
+                                @Html.DropDownListFor(x => x.CourseId,ViewBag.courses as SelectList,"Select Course",new { @class = "form-select" })
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Registration Date</label>
+
+                                @Html.TextBoxFor(x => x.RegistrationDate,"{0:yyyy-MM-dd}",new{type = "date",@class = "form-control"})
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Employee</label>
+
+                                @Html.DropDownListFor(x => x.EmployeeId,ViewBag.employees as SelectList,"Select Employee",new { @class = "form-select" })
+
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Discount</label>
+
+                                @Html.TextBoxFor(x => x.Discount,new{@class = "form-control",placeholder = "Enter Discount"})
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label>Status</label>
+
+                                @Html.DropDownListFor(x => x.CourseStatusId,ViewBag.statuses as SelectList,"Select Status",new { @class = "form-select" })
+
+                            </div>
+
+                        </div>
+
+                        <div class="mt-4">
+
+                            <input type="submit"value="Submit"class="btn btn-primary"id="btnsubmit" />
+
+                            <input type="button"value="Update"class="btn btn-info"id="btnupdate"onclick="UpdateStudent()"hidden />
+
+                            <input type="reset"value="Cancel"class="btn btn-danger" />
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+      
+        <div class="table-card p-4">
+
+            <h3 class="mb-4 text-center">
+                Student Registration Details
+            </h3>
+
+            <table class="table table-striped table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Sr No</th>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>Employee</th>
+                        <th>Discount</th>
+                        <th>Status</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tbldata"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

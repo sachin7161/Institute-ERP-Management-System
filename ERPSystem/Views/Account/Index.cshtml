@@ -1,0 +1,38 @@
+﻿@using ERPSystem_Dtos
+@model EmployeeLoginDto
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-8">
+
+    </div>
+    <div class="col-md-4">
+        @using (Html.BeginForm())
+        {
+            <div class="card">
+                <div class="card-header">
+                    <h4>Employee Login</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label>Employee Code</label>
+                        @Html.TextBoxFor(e => e.EmployeeCode, new { @class = "form-control" })
+                    </div>
+                    <div class="mb-3">
+                        <label>Password</label>
+                        @Html.PasswordFor(e => e.Password, new { @class = "form-control" })
+                    </div>
+
+                </div>
+                <div class="card-footer">
+                    <input type="submit" value="Login" class="btn btn-primary" />
+                    <a href="/Account/ForgotPassword">Forgot Password</a>
+                </div>
+            </div>
+        }
+    
+    </div>
+</div>
